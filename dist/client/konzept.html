@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>So wertet Jarvis Padel dein Spiel aus</title><link rel="stylesheet" href="style.css">
+<style>
+body{background:white;color:#17221e}main{width:min(720px,100% - 36px);margin:38px auto 80px;font:1rem/1.6 system-ui,sans-serif}
+main a{color:#00634c;text-decoration:underline;text-underline-offset:3px}
+h1{margin:28px 0 16px;line-height:1.12}h2{font-size:1.35rem;margin:32px 0 12px}p,dd{margin:0 0 14px}
+dt,summary{font-weight:650}summary{cursor:pointer;padding:15px 0}details{border-top:1px solid #d5dad9}
+</style></head>
+<body><main><a href="/#spiele">Meine Spiele</a>
+<h1>So entsteht deine Matchwertung</h1>
+<p>Öffne das Video und ordne die vier Namen zu. Prüfe die Teams und das Spieldatum. Markiere für jeden Punkt den gültigen Aufschlag und das Ende des Ballwechsels. Du kannst auch ein geprüftes Protokoll einlesen. Erst mit „Spiel abschließen“ ändert sich dein Profil.</p>
+<h2>Wem gehört der Punkt?</h2>
+<dl>
+<dt>Winner</dt><dd>Ein gültiger Schlag entscheidet den Punkt direkt. Der Spieler bekommt einen erspielten Punkt.</dd>
+<dt>Druckpunkt und erzwungener Fehler</dt><dd>Ein Gegner kommt durch den vorigen Schlag sichtbar in Zeit- oder Raumnot und verschlägt. Der Angreifer erhält den Druckpunkt. Der Verteidiger sieht den Fehler unter Druck in seiner Bilanz, ohne zusätzlichen Abzug.</dd>
+<dt>Unerzwungener Fehler (UE)</dt><dd>Der Ball war erreichbar, mit genügend Zeit und einer kontrollierbaren Option. Der Fehler geht zulasten des Spielers. Dem Gegner wird kein persönlicher Winner gutgeschrieben.</dd>
+<dt>Doppelfehler</dt><dd>Ein Punkt für das gegnerische Team und ein eigener Aufschlagfehler. Er bleibt aus Spielzeit, Laufweg, Heatmap und UE-Quote heraus.</dd>
+<dt>Offene Ursache</dt><dd>Bei verdecktem Ball oder uneindeutigem Druck zählt der bekannte Punktgewinner nur im Teamstand. Bleibt auch der Punktgewinner unklar, bleibt die Szene in der Prüfung.</dd>
+</dl>
+<details><summary>Warum liegt ein Spieler vorn?</summary>
+<p>Erspielt sind Winner plus Druckpunkte. Abgegeben sind UE plus Doppelfehler. Der Score entspricht 100 × (erspielt + 4) / (erspielt + abgegeben + 8). Die vier zusätzlichen positiven und vier negativen Aktionen dämpfen zufällige Extreme bei wenigen Entscheidungen. Der Wert beschreibt entscheidende Aktionen. Indirekte Vorbereitung, alle Rettungsbälle und das Niveau der Gegner sind darin nur unvollständig erfasst.</p>
+<p>Ein MVP braucht mindestens 20 geklärte Punkte im Match, 80 % geklärte Ursachen unter den erfassten Punkten und drei gewertete Aktionen je Spieler. Gleiche Scores teilen den Rang. Der Nenner kennt ausgelassene Punkte nicht. Prüfe das komplette Spiel vor Abschluss. Dieselben Regeln gelten für den MVP je Satz, wenn sämtliche Satznummern vorliegen.</p>
+<p>Der Teamstand summiert gewonnene Punkte. Wer mehr Punkte hat, kann nach Spielen und Sätzen trotzdem verloren haben. Die Übersicht setzt Punkte nie mit einem Satzsieg gleich.</p></details>
+<details><summary>Wie verändern sich Profilrang und Konstanz?</summary>
+<p>Die Form startet beim ersten Matchwert und übernimmt danach je 20 % des neuen Werts. Der Durchschnitt gewichtet alle Spiele gleich. Der Profilrang vergleicht die Form aller gewerteten Profile. Die Konstanz zeigt die Standardabweichung der letzten drei bis fünf Matchwerte. Sie beschreibt Schwankung, auch ein schwächerer Spieler kann konstant spielen.</p></details>
+<details><summary>Welche Sekunden zählen?</summary>
+<p>Die Spielzeit beginnt beim Kontakt des gültigen Aufschlags und endet beim toten Ball. Ein erster Fehler, Wiederholungen, Ballholen, Warten und Seitenwechsel bleiben draußen. Ein gültiger zweiter Aufschlag startet den Ballwechsel. Zeitfenster summieren nur aktive Sekunden. Die Laufspur beginnt bei jedem Aufschlag neu.</p>
+<p>Markiere die vier Endpunkte der Aufschlaglinien für metrische Werte. Die Kamera muss fest stehen. Fußpunkte werden viermal pro Sekunde abgetastet. Unsichere Randpositionen und reine Bewegungsumrisse bleiben draußen. Die Laufstrecke summiert geglättete Schritte über 8 cm in zusammenhängenden Abschnitten. Sehr kurze Bewegungen können fehlen. Die Heatmap zeigt die Kameraseite, auch nach Seitenwechseln.</p>
+</details>
+<details><summary>Wo nimmt die Fehlerquote zu?</summary>
+<p>Bei vollständig erfassten Schlagfolgen zählt die Zahl der UE je eigenem Kontakt, gültige Aufschläge eingeschlossen. Sonst zeigt der Verlauf den Anteil je geklärtem Ballwechsel beider Teams. Die Balken zeigen Zähler und Nenner in einer, drei oder fünf Minuten aktiver Zeit. Ein Klick öffnet den Ausschnitt. Bei wenigen Beobachtungen ist ein Ausschlag wenig belastbar.</p></details>
+<details><summary>Was bedeuten Expected Points?</summary>
+<p>Für jeden Aufschläger wird der Anteil gewonnener Aufschlagpunkte aus früheren abgeschlossenen Spielen derselben Paarungen geschätzt. Zu Siegen und Niederlagen kommt je ein zusätzlicher Beobachtungswert. Die Wahrscheinlichkeiten aller erfassten Punkte ergeben die xP. Mindestens zwei frühere Spiele und 15 Aufschlagpunkte je eingesetztem Spieler sind nötig. Mit unbekanntem Aufschläger entfällt die Prognose.</p>
+<p>Die Differenz zeigt die Abweichung vom bisherigen Aufschlagerfolg bei dieser Paarung. Sie ist kein Beweis für Glück, Pech oder die wahre Spielstärke. Die Wertungen und Mindestmengen sind eigene, bisher nicht extern kalibrierte Modellentscheidungen.</p></details>
+<details><summary>Wie sicher sind Schlag und Technik?</summary>
+<p>Armbewegungen, Ballfarben und Geräusche liefern Szenen zum Prüfen. Glas, Boden, Kleidung und Reflexionen können Fehlalarme auslösen. Ein angehobener Arm allein belegt keinen Smash. Beurteile Schlagwahl anhand verfügbarer Alternativen vor dem Kontakt und Ausführung anhand des sichtbaren Treffpunkts, der Balance und der Flugbahn. Halte den Befund an der Szene fest.</p>
+<p>Das Modell liefert bis zu 33 Körperpunkte pro Person. Gelenkwinkel sind Projektionen in das Kamerabild. Für die Medianwerte müssen mindestens vier Bilder und 60 % der aktiven Messbilder den Torso zeigen. Ein einzelnes Video mit Bodenkalibrierung liefert keine gesicherte Ballgeschwindigkeit. Zulässig sind importierte Radar- oder geprüfte 3D-Messungen.</p></details>
+<h2 id="vergleich">Welche Ideen haben die vier Videos geliefert?</h2>
+<p>Ausgewertet wurden zeitlich verteilte Vorschaubilder, Beschreibungen und verfügbare Untertitel. Der vollständige Videostream war gesperrt.</p>
+<details><summary>Padel Rank und die MVP-Wertung</summary>
+<p><a href="https://www.youtube.com/watch?v=-_JUmbgcOlU&amp;t=43">Ab 0:43</a> stehen Ergebnis und Zeit am Anfang. <a href="https://www.youtube.com/watch?v=-_JUmbgcOlU&amp;t=112">Ab 1:52</a> gewichtet die vorgestellte MVP-Formel UE mit −1,5 und fordert 15 % Beteiligung. Die klare Erklärung und die Mindestbeteiligung sind nützlich. Für eine pauschale Zusatzstrafe fehlt uns die Kalibrierung. Wir zeigen die Rohzahlen und glätten kleine Stichproben.</p>
+<p><a href="https://www.youtube.com/watch?v=-_JUmbgcOlU&amp;t=183">Ab 3:03</a> wird der Unterschied zwischen Winner und Druckpunkt wichtig. Für die Ballverteilung zählen bei uns nur erfasste Kontakte ohne Aufschlag. Wer einen Punkt beendet, muss nicht der am häufigsten angespielte Partner sein. Break- und Golden-Point-Statistiken wären erst mit vollständiger Spielstandsfolge und bekanntem Modus sinnvoll.</p></details>
+<details><summary>iSales und der Spielervergleich</summary>
+<p><a href="https://www.youtube.com/watch?v=jB054Ey-3Zc&amp;t=5">Die Vorschau</a> kombiniert Spielerumrisse, eine kleine Feldansicht, Leistungsleisten und Coachingtexte. Im schnellen Spiel konkurrieren sie um Platz. Bei uns steuert die Spielerauswahl drei Werte, die Karte und die Szenen. Ein Technikhinweis braucht eine überprüfbare Szene. Ein allgemeines Stilurteil aus wenigen Treffern entfällt.</p></details>
+<details><summary>PadelIQ und die Laufwege</summary>
+<p><a href="https://www.youtube.com/watch?v=70DmnPY4XYY&amp;t=4">Der blaue Court</a> zeigt vier Spuren, Positionsfenster, eine Draufsicht und später Trainingstipps. Die kurze Spur hilft beim Prüfen des Netzangriffs. Die Zeitkarte beantwortet dagegen, wo sich jemand insgesamt aufhielt. Beide sind umschaltbar. Stillstand im laufenden Ballwechsel zählt als Position. Ein unklar definierter Stabilitätsindex würde zu viel Sicherheit vermitteln.</p></details>
+<details><summary>CVZone und die Flugbahn</summary>
+<p><a href="https://www.youtube.com/watch?v=n39qjr__7eQ&amp;t=13">Die Bewegungssequenz</a> verbindet Markierungen unter den Spielern mit einer zweiten Feldansicht und farbigen Flugspuren. Für die Positionsprüfung nutzen wir Fußpunkte auf dem Boden und kurze Wege. Der fliegende Ball liegt oberhalb der Bodenebene. Aus derselben Umrechnung würde ein systematisch verzerrtes Tempo entstehen.</p></details>
+<h2>Fachliche Grundlagen</h2>
+<p><a href="https://doi.org/10.1016/j.dib.2026.112546">PadelTracker100</a> dokumentiert Positions-, Ball- und Posedaten aus zwei Profifinals. <a href="https://doi.org/10.5114/biolsport.2024.134763">Die Analyse von Punktenden im Profipadel</a> liefert Kontext zur Unterscheidung von Fehlern. Die Ergebnisse dieser Studien validieren unsere konkrete Kamera und Wertungsformel nicht.</p>
+</main></body></html>

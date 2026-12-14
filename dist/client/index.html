@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="description" content="Padelvideos hochladen, Spielqualität und individuelle Entwicklung analysieren.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Jarvis PADEL">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Jarvis PADEL</title>
+  <link rel="manifest" href="assets/app.webmanifest" crossorigin="use-credentials">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="quality.css">
+  <script src="real-video.js" defer></script>
+  <script src="camera-import.js" defer></script>
+  <script src="upload.js" defer></script>
+  <script src="client.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt</a>
+  <header class="site-header">
+    <div class="topbar frame">
+      <a class="brand" href="#upload" aria-label="Jarvis Padel / Spielanalyse">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>Jarvis <small>Padel</small></span>
+      </a>
+      <nav class="navigation" aria-label="Hauptnavigation">
+        <a href="#upload" data-route="upload"><i class="icon i-analysis" aria-hidden="true"></i>Analyse</a>
+        <a href="#spiele" data-route="spiele"><i class="icon i-games" aria-hidden="true"></i>Spiele</a>
+
+        <a href="#spieler" data-route="spieler"><i class="icon i-people" aria-hidden="true"></i>Spieler</a>
+      </nav>
+      <div class="top-actions">
+        
+        <button id="site-help" type="button" class="round-control" aria-label="Hilfe und Informationen" aria-haspopup="dialog" hidden><i class="icon i-info" aria-hidden="true"></i></button>
+        <a class="button button-dark" href="#upload" id="primary-upload" aria-label="Video hochladen"><i class="icon i-plus" aria-hidden="true"></i><span>Video hochladen</span></a>
+      </div>
+    </div>
+  </header>
+  <main class="frame main" id="main" tabindex="-1">
+    <noscript>Für die Analyse muss JavaScript aktiviert sein. Die <a href="konzept.html">Featureliste und das Produktkonzept</a> sind direkt verfügbar.</noscript>
+  </main>
+  <footer class="frame footer">
+    <span>Jarvis PADEL</span>
+    <a href="konzept.html">Messmethoden <i class="icon i-arrow-up" aria-hidden="true"></i></a>
+  </footer>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div class="visually-hidden" id="announce" role="status" aria-live="polite"></div>
+</body>
+</html>

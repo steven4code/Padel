@@ -1,0 +1,1 @@
+{"name":"jarvis-padel","private":true,"type":"module","scripts":{"dev":"node tools/dev.mjs","test":"node tools/worker.mjs --check && node --test tests/*.test.mjs"}}

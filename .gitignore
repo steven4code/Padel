@@ -1,0 +1,26 @@
+# Match footage, local scan data, credentials and machine-specific deployment metadata
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.rgba
+*.vtt
+*.wav
+*.info.json
+*.env
+.env*
+.openai/
+.wrangler/
+node_modules/
+private/
+out/
+reports/
+result.json
+review.json
+poses.json
+report.json
+jarvis-*.json
+dist/client/models/*.onnx
+dist/client/models/*.wasm
+.DS_Store

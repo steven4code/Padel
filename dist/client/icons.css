@@ -1,0 +1,31 @@
+@font-face{font-family:JarvisIcons;src:url(assets/icons.woff2) format("woff2");font-display:block}
+.icon::before{display:inline-block;font:normal 1em/1 JarvisIcons;vertical-align:-.125em;-webkit-font-smoothing:antialiased}
+.i-analysis::before{content:"\f66b"}
+.i-games::before{content:"\f2cb"}
+.i-trophy::before{content:"\f5e7"}
+.i-people::before{content:"\f4d0"}
+.i-plus::before{content:"\f64d"}
+.i-date::before{content:"\f214"}
+.i-pin::before{content:"\f3e8"}
+.i-camera::before{content:"\f21f"}
+.i-arrow::before{content:"\f138"}
+.i-arrow-up::before{content:"\f144"}
+.i-check::before{content:"\f26b"}
+.i-flag::before{content:"\f3cc"}
+.i-court::before{content:"\f3f7"}
+.i-info::before{content:"\f431"}
+.i-target::before{content:"\f1de"}
+.i-clock::before{content:"\f293"}
+.i-focus::before{content:"\f14d"}
+.i-close::before{content:"\f659"}
+.i-file::before{content:"\f603"}
+.i-spark::before{content:"\f589"}
+.i-film::before{content:"\f3c3"}
+.i-back::before{content:"\f12f"}
+.i-play::before{content:"\f4f4"}
+.i-filter::before{content:"\f789"}
+.i-chevron::before{content:"\f285"}
+.i-chart::before{content:"\f673"}
+.i-more::before{content:"\f5d4"}
+.i-lock::before{content:"\f47a"}
+.i-trash::before{content:"\f78b"}

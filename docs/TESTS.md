@@ -1,0 +1,37 @@
+# Messprotokoll vom 14. Dezember 2026
+
+## Drei durchgehende Sequenzen
+
+Zwei Läufe pro Ausschnitt mit denselben Parametern auf derselben CPU. result.json und poses.json wurden paarweise per SHA-256 verglichen. Alle drei Paare identisch. Verglichen wurde die Messung vor der Eingrenzung auf aktive Spielzeit. Keine Eingabemedien in diesem Repository.
+
+| Quelle | Dauer | Frames mit allen vier Fußpunkten | Fußpunkte beobachtet | Torso sichtbar | Innerhalb 5 px |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Mailand, rally.mp4](https://github.com/AmjadAbu-Arish/PadelSense/tree/main/datasets/sample_videos) | 12,95 s | 51/52 | 207/208 | 203/208 | 11/12 |
+| [Katar, rally2.mp4](https://github.com/AmjadAbu-Arish/PadelSense/tree/main/datasets/sample_videos) | 18,375 s | 71/74 | 293/296 | 288/296 | 12/12 |
+| [Vereinsaufnahme, padel_exemplo.mp4](https://github.com/gabriel-dvc/Padel-Vision-Analytics/blob/main/padel_exemplo.mp4) | erste 20 s | 64/80 | 303/320 | 187/320 | 10/11 |
+
+Die Dateien lokal unter private/ als rally.mp4, rally2.mp4 und br.mp4 ablegen. Nach `node tools/models.mjs` mit `sh tools/repeat.sh private` reproduzieren. Testkalibrierungen in tests/courts sind manuell geschätzt, die Vereinsaufnahme hat keine metrische Kalibrierung. Referenzen in tests/footpoints.json sind manuell geschätzte Fußmitten im 320 × 180 Referenzbild, jeweils nach Spurnummer. Mailand bei 1, 8, 11 Sekunden, Katar bei 1, 10, 17 und Verein bei 1, 9, 16. Ein abgeschnittener Fuß ist ausgenommen. 33 von 35 lagen innerhalb 5 px und 35 von 35 innerhalb 10 px. Torso bedeutet beide Schultern und Hüften mit Mindestkonfidenz 76/100. Diese Abdeckung misst weder die Identität über einen Seitenwechsel noch die Winkelgenauigkeit.
+
+**Prüfung der Szenenvorschläge am Original**
+
+- Mailand, P4 bei 8,08 s. Sichtbare Überkopfbewegung um 7,96–8,04 s. P1 bei 2,42 und 2,73 s. Nur eine Schlagbewegung um 2,60–2,68 s erkennbar. Doppelmeldung.
+- Katar, P4 bei 1,40 s. Bereitschaft ohne erkennbaren Treffer. P2 bei 10,77 s zeigt um 10,6–10,8 s eine passende Aushol- und Schlagbewegung.
+- Verein bei 17,25 s. Bereitschaft ohne belegbaren Schlag. Fehlalarm.
+
+Die ausgewählten Szenen sind keine zufällige Stichprobe. Kein belastbarer Prozentwert für die Schlagklassifikation, UE, MVP oder Balltempo. Deshalb bestätigen Menschen oder eine Sichtprüfung am Original das Punktprotokoll vor Abschluss.
+
+## Drei YouTube-Spiele
+
+Volle Streams waren für die Analyse nicht erreichbar. Pro Video 27 Vorschaubilder im Abstand von 10 s zweimal durch die Personenerkennung geschickt. Alle Ergebnisse wiederholbar. Keine Zeitreihen aus den Einzelbildern berechnet. In je drei Bildern vier Fußpunkte von Hand geschätzt und höchstens einmal innerhalb 10 px bei 320 × 180 zugeordnet.
+
+| Quelle | geprüfte Sekunden | Treffer | weitere Detektionen |
+| --- | --- | ---: | ---: |
+| [Club](https://www.youtube.com/watch?v=-s3-1A43UYg&t=360s) | 360, 370, 400 | 5/12 | 3 |
+| [Paris](https://www.youtube.com/watch?v=rZiCw3NHmhA&t=190s) | 190, 200, 210 | 11/12 | 0 |
+| [Barcelona](https://www.youtube.com/watch?v=oHkT5eQfdgY&t=180s) | 180, 190, 210 | 6/12 | 2 |
+
+tests/youtube.json enthält IDs, Startzeiten und Referenzen. Je Quelle 27 RGBA-Rohbilder in zeitlicher Reihenfolge als club.rgba, paris.rgba, bcn.rgba unter private/ bereitstellen. Zweimal `node tools/stills.mjs private private/yt1.json` mit unterschiedlichem Ausgabepfad (yt1.json, yt2.json) ausführen. `node tools/compare.mjs private` prüft zusammen mit den Videoläufen beide Ergebnisse. Komprimierte Vorschaubilder sind für eine Matchwertung ungeeignet.
+
+## Nächste Validierung
+
+Ein längeres Doppel mit fester Kamera, mehreren Seitenwechseln, Pausen und zweiten Aufschlägen unabhängig annotieren. Punktgrenzen, Identitätswechsel und Verwechslungen zwischen Winner, UE und erzwungenem Fehler getrennt auswerten. Vor einer Aussage zur Güte der xP-Prognose spätere Spiele strikt als Testdaten zurückhalten. Die Softwaretests mit `npm test` prüfen Rechenregeln und Speicherverhalten unabhängig von der Bilderkennung.

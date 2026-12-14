@@ -1,0 +1,17 @@
+{
+  "id": "../",
+  "name": "Jarvis PADEL",
+  "short_name": "Jarvis PADEL",
+  "description": "Padelvideos hochladen, Spielqualität und individuelle Entwicklung analysieren.",
+  "lang": "de",
+  "start_url": "../#upload",
+  "scope": "../",
+  "display": "standalone",
+  "theme_color": "#f5f5f7",
+  "background_color": "#f5f5f7",
+  "icons": [
+    { "src": "jarvis-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "jarvis-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "jarvis-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
