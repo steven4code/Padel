@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {score,reconcile,validate,checkFinal} from '../dist/client/match.mjs';
 import {groupCues,reviewGaps} from '../dist/client/audit.mjs';
 import {importReview} from '../dist/client/protocol.mjs';
-import {camera} from '../dist/client/stadium.mjs';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../dist/client/stadium.js',import.meta.url),'utf8');
+const {camera}=vm.runInNewContext(source+'\ncourtStudio;');
 const teams=['A','A','B','B'],roster=['p','q','r','s'];
 const full={teams,roster,duration:150,version:1,points:Array.from({length:24},(_,j)=>({
   start:6*j+1,t:6*j+4,actor:j%4,kind:'winner',serve:1,win:teams[j%4],confirmed:true

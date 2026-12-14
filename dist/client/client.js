@@ -310,7 +310,7 @@ function mountSite(){
   const mode=form.querySelector('#player-count');
   const warningBox=choose.querySelector('#file-warning');
   warningBox.textContent=jobError;jobError='';
-  import('./stadium.mjs').then(({mount})=>{if(choose.isConnected)mount(choose)}).catch(()=>choose.classList.add('still'));
+  try{courtStudio.mount(choose)}catch{choose.classList.add('still')}
   main.querySelector('#camera-guide').onclick=cameraHelp;
   const reset=()=>{
     pendingSelection=null;

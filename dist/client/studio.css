@@ -21,7 +21,7 @@ body:has(#choose-screen:not([hidden])) .site-header{position:sticky;top:0;backgr
 .studio h1 span{color:#00765c}
 .studio-copy p{font-size:clamp(1.05rem,1.35vw,1.32rem);line-height:1.5;letter-spacing:-.022em;color:#435b56;margin:1.45em 0 1.8em;max-width:21em;text-wrap:pretty}
 .studio-copy #file-warning{color:#9e2b14;font-size:1rem;margin:10px 0 0}
-#file-warning:empty,.studio .scene img[hidden],.studio:has(canvas:not([data-ready])) :is(.spin,.studio-bar){display:none}
+#file-warning:empty,.studio .scene img[hidden],.studio.still :is(.spin,.studio-bar),.studio:has(canvas:not([data-ready])) .spin,#choose-screen.still .studio-bar{display:none}
 .studio-actions{display:flex;align-items:center;gap:clamp(14px,1.95vw,34px);flex-wrap:wrap}
 .studio-actions .choose-button{margin:0;width:auto;padding:0 1.55em;background:#005a46;box-shadow:0 5px 12px #163c3114;min-height:56px;letter-spacing:-.018em}
 .studio-actions .choose-button:hover{background:#003e31}
