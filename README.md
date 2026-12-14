@@ -23,6 +23,12 @@ npm run dev
 
 [Arbeitsanleitung für die KI](docs/AI.md) | [Testprotokoll](docs/TESTS.md) | [Methoden, Fachquellen und Videovergleich](dist/client/konzept.html)
 
+## Spielervergleich
+
+Der Matchbericht und die Spielerprofile vergleichen die vier Spieler in einer Tabelle. Die fünf Zeilen zeigen Winner, Druckpunkte, UE je eigenem Kontakt, gewonnene Teampunkte bei eigenem Aufschlag und die Streuung der Scores. Unter „Gesamt“ zählen Winner und Druckpunkte je 100 geklärte Punkte. „Letztes Match“ zeigt die absoluten Werte des jüngsten gewerteten Spiels. Die Namen öffnen die jeweilige Detailansicht. Über „Zahlenbasis“ sind die Stichproben einsehbar.
+
+Die Vergleichswerte sind beschreibend. Sie verändern weder MVP noch Profilrang. Details und Mindestmengen stehen in [der Methodik](dist/client/konzept.html#vergleichswerte). Die Kommandozeile exportiert dieselbe Matchmatrix unter `comparison`.
+
 ## Court und Schlusskontrolle
 
 Der Startbildschirm zeigt ein interaktives 3D-Modell, das sich durch Scrollen, horizontales Ziehen oder über die Ansichtsbuttons steuern lässt. Die Beispielspuren stammen aus sechs Sekunden einer [öffentlichen Vereinsaufnahme](https://github.com/sabin74/Padel-Game-Analytics/blob/main/input_sample_video.mp4). Die gestrichelte Ballbahn ist illustrativ. Bei reduzierter Bewegung erfolgt der Wechsel manuell.

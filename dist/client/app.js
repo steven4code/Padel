@@ -66,6 +66,7 @@ function render(focusId) {
   main.innerHTML=playersPage();
   if(state.route==='spieler'){
     const box=document.getElementById('quality-profile');
+    box.addEventListener('profilechange',event=>state.profile=event.detail);
     import('./quality.mjs').then(m=>m.profileView(box,players,state.profile,siteApi,focusId)).catch(()=>box.textContent='Profile konnten nicht geladen werden. Öffne die Seite erneut.');
   }
 }
@@ -165,10 +166,6 @@ document.addEventListener('click', event => {
   const button=event.target.closest('button');
   if(!button)return;
   if(button.dataset.action)handleAction(button);
-  if(button.dataset.profile!==undefined&&state.route==='spieler'){
-    state.profile=Number(button.dataset.profile);
-    render(button.id);
-  }
 });
 document.addEventListener('input', event => {
 

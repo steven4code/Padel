@@ -1,3 +1,5 @@
+import {matchComparison,profileComparison} from './comparison.mjs';
+import {comparisonView,bindBasis} from './comparison-view.mjs';
 import {reviewGaps,auditPanel,attachAudit} from './audit.mjs';
 import {importReview} from './protocol.mjs';
 import {score,profiles,kinds,strokes,flaws,validate,opposite} from './match.mjs';
@@ -10,7 +12,6 @@ const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const table=(head,rows)=>`<div class="qscroll"><table><thead><tr>${head.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const trio=values=>`<div class="qtrio">${values.map(([k,v])=>`<div><strong>${v}</strong><span>${k}</span></div>`).join('')}</div>`;
-const tabBar=(names,i)=>`<div class="qtabs" role="group" aria-label="Spieler auswählen">${names.map((n,j)=>`<button type="button" data-qplayer="${j}" aria-pressed="${i===j}">${n}</button>`).join('')}</div>`;
 const date=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'});
 const movement=h=>!h?'–':h.previous==null?'Neu '+h.rank:h.previous===h.rank?String(h.rank):`${h.previous} auf ${h.rank}`;
 const method=`<details><summary>Wie wird gewertet?</summary>
@@ -32,17 +33,52 @@ async function history(api,ignore){
 export async function profileView(root,people,i,api,focus){
   const logs=await history(api),all=profiles(logs);
   if(!root.isConnected)return;
-  const person=people[i],p=all.get(person.id),last=p?.history.at(-1);
-  root.innerHTML=`<div class="profile-tabs">${people.map((a,j)=>`<button type="button" id="profile-${j}" data-profile="${j}" aria-pressed="${i===j}">${a.name}</button>`).join('')}</div>
+  const ids=people.map(a=>a.id),names=people.map(a=>a.name);
+  const overall=profileComparison(all,ids);
+  // Only games included by profiles() may appear as the most recent comparison.
+  const latestId=all.get(ids[0])?.history.at(-1)?.id;
+  const lastGame=logs.find(g=>g.id===latestId&&g.roster.every(id=>ids.includes(id)));
+  let recent;
+  if(lastGame){
+    recent=matchComparison(score(lastGame,lastGame.duration));
+    const remap=k=>ids.indexOf(lastGame.roster[k]);
+    for(const c of recent.columns)c.index=remap(c.index);
+    for(const r of recent.rows)r.leaders=r.leaders.map(remap);
+  }
+  let basis=false,scope='profile';
+  function paint(focusIndex){
+    const person=people[i],p=all.get(person.id),last=p?.history.at(-1);
+    root.innerHTML=`${recent?`<div class="cmp-switch" role="group" aria-label="Vergleichszeitraum">
+      <button type="button" data-window="profile" aria-pressed="${scope==='profile'}">Gesamt</button>
+      <button type="button" data-window="match" aria-pressed="${scope==='match'}">Letztes Match</button>
+      ${scope==='match'?`<a href="#video-${lastGame.id}">Bericht vom ${date(lastGame.played??lastGame.created)}</a>`:''}</div>`:''}
+    ${comparisonView(scope==='profile'?overall:recent,names,i,{profilePage:true,basis})}
+    ${p?'<h2>Individuelles Profil</h2>':''}
     ${p?`<div class="qhero"><div><h2>${person.name}</h2><p>Profilrang ${p.rank} von ${all.size} aus ${p.history.length} Spiel${p.history.length===1?'':'en'}</p></div><div><strong>${fmt(p.form)}</strong><p>Form / 100</p></div></div>
     ${trio([['Letztes Spiel',fmt(last.match)],['Durchschnitt',fmt(last.average)],['Formänderung',sign(last.change)]])}
     <h2>Entwicklung pro Spiel</h2>
     <div class="qhistory">${table(['Spiel','Rang','Score','Form','Ø','Profilrang'],[...p.history].reverse().map(h=>[`<a href="#video-${h.id}">${date(h.date)}</a>`,h.place,fmt(h.match),fmt(h.form),fmt(h.average),movement(h)]))}</div>
     <h2>Bilanz aller Spiele</h2>${trio([['Winner',p.winner],['Druckpunkte',p.created],['Unerzwungen',p.unforced]])}
     <p>Fehler unter Druck &nbsp; ${p.forced} &nbsp; / &nbsp; Doppelfehler &nbsp; ${p.double}${p.contacts?' Unerzwungene Fehler bei '+pct(p.contactUE/p.contacts)+' von '+p.contacts+' erfassten Kontakten.':''}</p>
+    ${p.attempts?`<p>Beim Aufschlag von ${person.name} gewann das Team ${p.wonServe} von ${p.attempts} erfassten Punkten (${pct(p.wonServe/p.attempts)}).</p>`:''}
     <h2>Konstanz</h2><p>${p.dispersion==null?'Ab drei gewerteten Spielen siehst du die Streuung deiner Matchwerte.':'Die letzten '+Math.min(5,p.history.length)+' Matchwerte streuen um '+fmt(p.dispersion)+' Scorepunkte (Standardabweichung). Je kleiner der Wert, desto konstanter die Leistung.'}</p>`:`<h2>Noch keine Wertung für ${person.name}</h2><p>Ordne im Video alle vier Namen zu und schließe die Punktprüfung ab.</p><a href="#spiele">Meine Spiele öffnen</a>`}
     ${method}`;
-  if(focus)document.getElementById(focus)?.focus({preventScroll:true});
+    bindBasis(root,value=>basis=value);
+    if(focusIndex)root.querySelector(focusIndex)?.focus({preventScroll:true});
+  }
+  root.onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    if(button.dataset.cprofile!=null){
+      i=Number(button.dataset.cprofile);
+      root.dispatchEvent(new CustomEvent('profilechange',{detail:i}));
+      paint('[data-cprofile="'+i+'"]');
+    }else if(button.dataset.window){
+      scope=button.dataset.window;
+      paint('[data-window="'+scope+'"]');
+    }
+  };
+  paint(focus?'[data-cprofile="'+i+'"]':null);
 }
 
 function trend(log,r,p){
@@ -79,19 +115,22 @@ function estimate(log,r,history){
     }))}</details>`;
 }
 const metrics=(p,n)=>trio([['Winner',n?p.winner:'–'],['Druckpunkte',n?p.created:'–'],['Unerzwungene Fehler',n?p.unforced:'–']]);
-function board(log,r,i,past){
+function board(log,r,i,past,basis){
   const names=log.names,p=r.players[i],{A,B}=r.teams,n=log.points.length;
   const team=t=>names.filter((_,k)=>log.teams[k]===t).join(' / ');
   const best=r.players[r.best];
   const sets=n&&log.points.every(x=>x.set)?[...new Set(log.points.map(x=>x.set))]:[];
   const rowName=a=>`<button data-qplayer="${a.i}" aria-pressed="${a.i===i}">${a.rank?a.rank+'. ':''}${names[a.i]} <small>${a.team}</small></button>`;
   return `<div class="qhero"><div>${team('A')}</div><div><strong>${n?A.won+' : '+B.won:'– : –'}</strong><p>${log.final?'Punkte':'Geprüfte Punkte'}</p></div><div>${team('B')}</div></div>
-    ${tabBar(names,i)}${metrics(p,r.known)}
-    ${n?`<p>${names[i]} erspielte ${p.winner+p.created} von ${r.teams[p.team].won} Teampunkten. Durch UE und Doppelfehler abgegeben &nbsp; ${p.unforced+p.double}</p>
-    <h2>${best?(log.final?'MVP des Spiels':'Vorläufiger MVP')+' – '+names[r.best]:r.eligible?'Geteilter erster Platz':'Zwischenstand'}</h2>
+    ${comparisonView(matchComparison(r),names,i,{basis})}
+    ${n?`<h2>${best?(log.final?'MVP des Spiels':'Vorläufiger MVP')+' – '+names[r.best]:r.eligible?'Geteilter erster Platz':'Zwischenstand'}</h2>
     ${best?`<p>${best.winner+best.created} direkt erspielt, ${best.unforced+best.double} selbst abgegeben. Beste Quote nach Gewichtung der Aktionszahl.</p>`:''}
+    <h2>${names[i]} im Detail</h2>${metrics(p,r.known)}
+    <p>${names[i]} erspielte ${p.winner+p.created} von ${r.teams[p.team].won} Teampunkten. Durch UE und Doppelfehler abgegeben &nbsp; ${p.unforced+p.double}</p>
+    ${p.dispersion!=null?`<p>Scores je Spieldrittel &nbsp; ${p.phaseScores.map(fmt).join(' / ')}. Streuung &nbsp; ${fmt(p.dispersion)} Scorepunkte.</p>`:''}
+    <details><summary>Punkte und Fehler im Vergleich</summary>
     <div class="qranking">${table(['Spieler','Score','Erspielt','Abgegeben','Winner','Druckpunkte','Eigene UE','Unter Druck','Doppelfehler'],r.ranking.map(a=>[rowName(a),fmt(a.rating),a.winner+a.created,a.unforced+a.double,a.winner,a.created,a.unforced,a.forced,a.double]))}</div>
-    <details class="qmobile"><summary>Fehler im Vergleich</summary>${table(['Spieler','Eigene UE','Unter Druck','Doppel'],r.ranking.map(a=>[rowName(a),a.unforced,a.forced,a.double]))}</details>
+    <div class="qmobile">${table(['Spieler','Eigene UE','Unter Druck','Doppel'],r.ranking.map(a=>[rowName(a),a.unforced,a.forced,a.double]))}</div></details>
     ${sets.length?`<details><summary>Punkte pro Satz</summary>${table(['Satz','Team A','Team B','MVP','Spielzeit'],sets.map(set=>{
       const part=score({...log,points:log.points.filter(q=>q.set===set)},log.duration);
       return [set,part.teams.A.won,part.teams.B.won,names[part.best]??(part.eligible?'Geteilt':'–'),time(part.live)];
@@ -162,7 +201,7 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
   let rev=saved.rev,log=saved.log?validate(saved.log,duration):{version:1,duration,points:[],teams:entry.teams??signals?.teams??['A','A','B','B'],final:false};
   if(!log.points.length&&entry.teams)log.teams=entry.teams;
   const auditState={};
-  let index=0,edit=null,busy=false;
+  let index=0,edit=null,busy=false,basis=false;
   root.addEventListener('selectplayer',event=>{if(ready&&!busy){index=event.detail;render()}});
   if(ready)select(index);
   const at=()=>Math.min(Math.floor(duration*1000)/1000,+video.currentTime.toFixed(3));
@@ -207,7 +246,7 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
     controls.innerHTML=log.final?'':`<button class="button button-light" data-mark="start">${edit?.start!=null?'Start '+time(edit.start):'Gültiger Aufschlag'}</button>
       <button class="button button-dark" data-mark="t">Punktende</button>`;
     controls.onclick=e=>{const k=e.target.closest('button')?.dataset.mark;if(k)capture(k)};
-    root.innerHTML=`${board(full,r,index,past)}
+    root.innerHTML=`${board(full,r,index,past,basis)}
       ${r.live?physical(a,names,index):''}
       <p>${time(r.live)} von ${time(duration)} Min. im Spiel. Nur bestätigte Ballwechsel fließen in die Heatmap ein.</p>
       ${sparse?'<p role="status">Die Aufnahme hat eine geringe Auflösung oder längere Sichtlücken. Prüfe die Namen nach jedem Seitenwechsel.</p>':''}
@@ -228,6 +267,7 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
       ${log.final?'':'<label class="button button-light">Protokoll einlesen<input type="file" id="qimport" class="visually-hidden" accept=".json"></label>'}</div>
       </details>${method}`;
     if(edit)root.querySelector('#qedit').querySelectorAll('details').forEach((el,k)=>el.open=k?!!edit.sequence:!!edit.note);
+    bindBasis(root,value=>basis=value);
     const checkAudit=attachAudit(root,log,auditState);
     const day=root.querySelector('#qdate'),d=new Date(log.played??entry.created);
     day.value=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
@@ -257,7 +297,7 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
       const b=e.target.closest('button');if(!b||busy)return;
       const a=b.dataset;
       if('qjump'in a)jump(Math.max(0,+a.qjump-1.5));
-      if('qplayer'in a){index=+a.qplayer;select(index);render();root.querySelectorAll('.qtabs button')[index].focus({preventScroll:true})}
+      if('qplayer'in a){index=+a.qplayer;select(index);render();root.querySelector('.cmp [data-qplayer="'+index+'"]').focus({preventScroll:true})}
       if('begin'in a)jump(at());
       if('names'in a)assign(log);
       if('cancel'in a){edit=null;render()}

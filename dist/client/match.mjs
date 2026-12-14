@@ -122,6 +122,13 @@ export function expected(log,history=[]){
   return {A:a,B:log.points.length-a,matches,counts};
 }
 
+const ratingFor=(positive,total)=>total?Math.round(1000*(positive+4)/(total+8))/10:null;
+const spread=values=>{
+  if(values.length<3||!values.every(Number.isFinite))return null;
+  const mean=values.reduce((sum,v)=>sum+v,0)/values.length;
+  return Math.sqrt(values.reduce((sum,v)=>sum+(v-mean)**2,0)/values.length);
+};
+
 export function score(input,duration,history=[]){
   const log=validate(input,duration);
   const players=log.teams.map((team,i)=>({i,team,winner:0,created:0,forced:0,unforced:0,double:0,
@@ -132,9 +139,18 @@ export function score(input,duration,history=[]){
   let clock=0;
   const blocks=[];
   let complete=0;
+  // Common thirds by adjudicated point order. Pauses and unknown outcomes cannot move a boundary.
+  const known=log.points.filter(p=>p.kind!=='unknown').length;
+  const phases=players.map(()=>Array.from({length:3},()=>({positive:0,total:0})));
+  let ordinal=0;
   for(const p of log.points){
     const team=teams[p.win],a=players[p.actor];
     team.won++;
+    if(p.kind!=='unknown'){
+      const bucket=phases[p.kind==='forced'?p.by:p.actor][Math.floor(3*ordinal++/known)];
+      bucket.total++;
+      if(p.kind==='forced'||p.kind==='winner')bucket.positive++;
+    }
     if(p.server!=null){
       const s=players[p.server];s.attempts++;s.wonServe+=Number(s.team===p.win);
     }
@@ -171,7 +187,9 @@ export function score(input,duration,history=[]){
     const positive=p.winner+p.created;
     p.decisions=positive+p.unforced+p.double;
     // Beta(4,4) regularises the proportion of positive decisive actions.
-    p.rating=p.decisions?Math.round(1000*(positive+4)/(p.decisions+8))/10:null;
+    p.rating=ratingFor(positive,p.decisions);
+    p.phaseScores=phases[p.i].map(b=>b.total>=3?ratingFor(b.positive,b.total):null);
+    p.dispersion=spread(p.phaseScores);
     p.ueRate=ratio(p.contactUE,p.contacts);
     p.serveRate=ratio(p.wonServe,p.attempts);
     p.share=ratio(p.winner+p.created,teams[p.team].won);
@@ -179,7 +197,8 @@ export function score(input,duration,history=[]){
       const b=p.bins[i];return b?{...b,rate:b.ue/b.n}:null;
     });
   }
-  const known=log.points.length-teams.A.unknown-teams.B.unknown;
+  const resolvedRallies=known-teams.A.double-teams.B.double;
+  const missingServer=log.points.filter(p=>p.server==null).length;
   const ranking=players.slice().sort((a,b)=>(b.rating??-1)-(a.rating??-1)||a.i-b.i);
   const eligible=rankReady(log.points);
   for(const p of players)p.rank=eligible?1+players.filter(q=>q.rating>p.rating).length:null;
@@ -192,7 +211,7 @@ export function score(input,duration,history=[]){
     p.involvement=ratio(p.received,same.reduce((sum,a)=>sum+received(a),0));
     p.cost=ratio(p.unforced+p.double,teams[opposite(p.team)].won);
   }
-  return {players,teams,ranking,best,eligible,known,complete,span,live,blocks,xp:expected(log,history)};
+  return {players,teams,ranking,best,eligible,known,complete,resolvedRallies,missingServer,span,live,blocks,xp:expected(log,history)};
 }
 
 export function profiles(logs){
@@ -207,16 +226,16 @@ export function profiles(logs){
     seen.add(l.id);
     for(const p of r.players){
       const id=l.roster[p.i];
-      const row=table.get(id)??{id,history:[],sum:0,winner:0,created:0,unforced:0,forced:0,double:0,contacts:0,contactUE:0};
+      const row=table.get(id)??{id,history:[],sum:0,winner:0,created:0,unforced:0,forced:0,double:0,contacts:0,contactUE:0,attempts:0,wonServe:0,known:0,complete:0,resolvedRallies:0,missingServer:0};
       const last=row.history.at(-1);
       row.form=last?Math.round((.8*row.form+.2*p.rating)*10)/10:p.rating;
       row.sum+=p.rating;
-      for(const field of ['winner','created','unforced','forced','double','contacts','contactUE'])row[field]+=p[field];
+      for(const field of ['winner','created','unforced','forced','double','contacts','contactUE','attempts','wonServe'])row[field]+=p[field];
+      for(const field of ['known','complete','resolvedRallies','missingServer'])row[field]+=r[field];
       row.history.push({id:l.id,date:order(l),match:p.rating,place:p.rank,form:row.form,previous:row.rank,ue:p.unforced,pressure:p.forced,created:p.created,winner:p.winner,
         change:last?Math.round((row.form-last.form)*10)/10:null,average:row.sum/(row.history.length+1)});
       const window=row.history.slice(-5).map(h=>h.match);
-      const mean=window.reduce((s,n)=>s+n,0)/window.length;
-      row.dispersion=window.length>=3?Math.sqrt(window.reduce((s,n)=>s+(n-mean)**2,0)/window.length):null;
+      row.dispersion=spread(window);
       table.set(id,row);
     }
     for(const row of table.values()){

@@ -43,3 +43,7 @@ Ein längeres Doppel mit fester Kamera, mehreren Seitenwechseln, Pausen und zwei
 - Die archivierten Ausgaben der drei kurzen Testclips wurden erneut geprüft. Aus 13, 18 und 1 Vorschlägen wurden 12, 14 und 1 Prüfstellen. Dazu gehören die beiden Hinweise in Mailand bei 2,42 und 2,73 s, die jetzt zusammen angezeigt werden. Das betrifft nur benachbarte Hinweise desselben Spielers innerhalb von 400 ms in einer Lücke. Bestätigte Punkte werden nie zusammengefasst. Auch Abschnitte ohne Vorschlag bleiben anwählbar.
 - Serverseitige Tests prüfen abweichende Videolänge beim Speichern, zwischenzeitlich geänderte Aufstellungen und falsche Kontrollstände. Die Längenangabe stammt vom Analysegerät und wird für neue Aufnahmen gespeichert. Älteren Aufnahmen kann diese Angabe fehlen.
 - 3D-Kamera auf vier Fensterformaten mit 101 Scrollpositionen und zwölf Drehwinkeln auf sichtbare Spielfeldecken getestet. Browserprüfung auf Desktop und bei 375, 390 und 520 px Breite.
+
+## Spielervergleich
+
+Die Tests in `tests/comparison.test.mjs` prüfen unter anderem die Trennung von Winner und Druckpunkt, Doppelfehler, fehlende Kontakte, fehlende Aufschläger, Schwellenwerte, Gleichstände und die Gewichtung von Matches unterschiedlicher Länge. Visuell wurden Desktop und mobile Fenster mit 320, 375 und 390 Pixeln Breite geprüft. Die isolierten Browser-Testansichten verwendeten synthetische Spiele und sind kein Bestandteil der Website oder der Spielerhistorie.

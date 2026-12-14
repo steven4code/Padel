@@ -1,3 +1,4 @@
+import {matchComparison} from '../dist/client/comparison.mjs';
 import {reviewGaps} from '../dist/client/audit.mjs';
 // The same scorer runs in the browser. No point inferred from a detection.
 import fs from 'node:fs';
@@ -21,6 +22,6 @@ const spatial=v.data.players.map(({foot_coverage,heat_seconds,heat_samples,zone_
   ...motion.players[i],foot_coverage,...(raw.calibrated?{heat_seconds,zone_shares}:{heat_samples})
 }));
 const result={id:log.id,duration:log.duration,roster:log.roster,final:log.final===true,calibrated:raw.calibrated,
-  ...r,spatial,audit:log.audit??null,reviewGaps:reviewGaps(log,raw.signals?.hints),profiles:[...profiles([...history,log]).values()]};
+  ...r,comparison:matchComparison(r),spatial,audit:log.audit??null,reviewGaps:reviewGaps(log,raw.signals?.hints),profiles:[...profiles([...history,log]).values()]};
 fs.writeFileSync(join(dir,'report.json'),JSON.stringify(result,null,2));
 console.log(JSON.stringify({points:log.points.length,known:r.known,seconds:r.live,best:r.best,eligible:r.eligible}));

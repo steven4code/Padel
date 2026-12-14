@@ -64,3 +64,12 @@ Gib Stand, Abdeckung, offene Szenen, Spielerrang mit Gründen und Teamvergleich 
 Für Entwürfe bleibt final=false. Ein neuer Abschluss erfordert zusätzlich die Mindestmenge zur Rangberechnung und eine Abschlussprüfung im Feld audit. Bei eigener unabhängiger Zählung beispielsweise `{"mode":"counts","A":12,"B":12,"order":"AABBAABBAABBAABBAABBAABB"}`. order ist optional, ein Buchstabe je Einzelpunkt, einschließlich Doppelfehlern und bekannter Gewinner bei ungeklärter Ursache. A und B sind Rohpunkte, keine Spiele oder Sätze. Eine identische Summe schließt zwei kompensierende Fehler nicht aus.
 
 Fehlt eine unabhängige Zählung, ist `{"mode":"review","checked":true}` nur nach tatsächlich durchgängiger Sichtung zulässig. Keine automatisierte Bestätigung. Bei unklaren oder abgeschnittenen Punkten Entwurf belassen. reviewGaps im Bericht enthält die Bereiche außerhalb bestätigter Ballwechsel. Anfang, Ende, Pausen und stille Abschnitte gehören zur Kontrolle. Neue Importe starten wieder als Entwurf. Die Website fragt die Kontrolle vor dem Abschluss erneut ab.
+
+## Kompakte Viererübersicht
+
+Zeige die vier Spieler als Spalten und die fünf Kategorien als Zeilen. Ordne Score und Rang oberhalb der Kategorien ein. Die Elemente in `comparison.columns` beziehen sich über `index` auf die Spielerposition in `roster`. Verwende die Liste `leaders` der jeweiligen Zeile statt eigener Rangregeln.
+
+- Winner und Druckpunkte im Match als Anzahl ausgeben, im Profil je 100 geklärte Punkte.
+- UE-Quote und gewonnene Punkte bei eigenem Aufschlag sind bereits in Prozent angegeben. Bei `partial` die unvollständige Erfassung kenntlich machen und den Nenner nennen. Bei fehlenden Kontakten keine Quote schätzen.
+- Bei Konstanz bedeutet eine kleinere Streuung in Scorepunkten gleichmäßigere Leistung. Im Match die drei Abschnitte nach geklärten Punkten unterscheiden, im Profil die letzten drei bis fünf Matchscores. Fehlende Werte offenlassen. Null ist ein Messwert.
+- Keinen zusätzlichen Gesamtindex aus den fünf Zeilen bilden. Die Wertung des Matchberichts bleibt maßgeblich.
