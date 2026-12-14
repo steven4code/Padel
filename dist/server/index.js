@@ -74,7 +74,12 @@ export default {
       if(log.version!==1||!Array.isArray(log.points)||log.points.length>5000||
         !Array.isArray(log.teams)||log.teams.length!==4||!log.teams.every(t=>['A','B'].includes(t))||
         !Number.isFinite(log.duration)||log.duration<=0||log.duration>10800)return reply({},400);
-      try{validate(log,log.duration)}catch{return reply({},400)}
+      if(job.teams&&log.teams.some((t,k)=>t!==job.teams[k]))return reply({},409);
+      if(log.final&&(!Array.isArray(body.roster)||body.roster.length!==4||body.roster.some((v,i)=>v!==job.roster?.[i])))return reply({},409);
+      try{
+        validate(log,job.duration??log.duration);
+        if(log.final)checkFinal(log);
+      }catch{return reply({},400)}
       if(typeof log.final!=='boolean'||job.count!==4)return reply({},400);
       if(log.final&&(!job.roster?.every(Boolean)||new Set(job.roster).size!==4))return reply({},400);
       const onlyIf=current?{etagMatches:current.etag}:{etagDoesNotMatch:'*'};
@@ -97,6 +102,12 @@ export default {
     if(!type)return reply({},404);
     if(req.method==='PUT' && file!=='video.mp4'){
       if(Number(req.headers.get('Content-Length'))>80*1024*1024)return reply({},413);
+      if(job.status==='complete')return reply({},409);
+      if(file==='result.json'){
+        const duration=Number(req.headers.get('X-Video-Duration'));
+        if(!Number.isFinite(duration)||duration<=0||duration>10800)return reply({},400);
+        job.duration=duration;
+      }
       await bucket.put(base+file,req.body);
       if(file==='result.json'){job.status='complete';await write(job)}
       return reply({});
@@ -132,6 +143,40 @@ const ratio=(a,b)=>b?a/b:null;
 const delta=p=>p.winner+p.created-p.unforced-p.double;
 const opposite=t=>t==='A'?'B':'A';
 
+// A matching score is a consistency check. It cannot prove that the recording is complete.
+function reconcile(points,ref){
+  const A=points.filter(p=>p.win==='A').length,B=points.length-A;
+  if(!ref)return {A,B,ok:false,reason:'Bitte die Vollständigkeit prüfen.'};
+  if(ref.mode==='review')return {A,B,ok:ref.checked===true,reason:'Bitte das gesamte Video prüfen.'};
+  if(ref.mode!=='counts'||![ref.A,ref.B].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=5000))
+    return {A,B,ok:false,reason:'Gib für beide Teams die Zahl gewonnener Punkte ein.'};
+  const discrepancies=[];
+  for(const [team,n] of Object.entries({A,B})){
+    const diff=ref[team]-n;
+    if(diff)discrepancies.push('Team '+team+' hat '+Math.abs(diff)+' '+(Math.abs(diff)===1?'Punkt':'Punkte')+(diff>0?' zu wenig':' zu viel'));
+  }
+  if(ref.order!=null&&(!/^[AB]+$/.test(ref.order)||typeof ref.order!=='string'||ref.order.length!==ref.A+ref.B||ref.order.split('A').length-1!==ref.A))
+    return {A,B,ok:false,reason:'Punktfolge und Kontrollstand widersprechen sich.'};
+  if(ref.order){
+    const j=points.findIndex((p,i)=>p.win!==ref.order[i]);
+    if(j>=0)discrepancies.push('Abweichung bei Punkt '+(j+1));
+  }
+  return {A,B,ok:!discrepancies.length,reason:discrepancies.join('. ')};
+}
+function rankReady(points){
+  const n=[0,0,0,0];let known=0;
+  for(const p of points)if(p.kind!=='unknown'){
+    known++;n[p.kind==='forced'?p.by:p.actor]++;
+  }
+  return known>=20&&known>=points.length*.8&&n.every(v=>v>=3);
+}
+function checkFinal(log){
+  const audit=reconcile(log.points,log.audit);
+  ok(audit.ok,audit.reason);
+  ok(rankReady(log.points),'Für die Profilwertung fehlen bestätigte Aktionen.');
+}
+
+
 function validate(log,duration){
   const {teams,points}=log;
   ok(Number.isFinite(log.duration)&&log.duration>0&&log.duration===duration,'Videodauer prüfen.');
@@ -153,6 +198,7 @@ function validate(log,duration){
       ok([1,2].includes(p.serve)&&Number.isFinite(p.start)&&p.start>=0&&p.start>previous&&p.start<p.t,'Start beim gültigen Aufschlag setzen. Ballwechsel dürfen sich nicht überschneiden.');
       if(p.fault!=null)ok(p.serve===2&&Number.isFinite(p.fault)&&p.fault>=0&&p.fault>previous&&p.fault<p.start,'Der erste Fehlversuch liegt vor dem zweiten Aufschlag.');
       if(p.stroke==='Aufschlag')ok(p.kind==='winner'&&(p.server==null||p.actor===p.server),'Fehlaufschläge separat behandeln.');
+      if(p.stroke==='Return'&&p.server!=null&&p.actor!=null)ok(teams[p.actor]!==teams[p.server],'Der Rückschlag gehört zum anderen Team.');
       if(p.kind==='forced'&&p.stroke==='Return'&&p.server!=null)ok(p.by===p.server,'Der Aufschläger erzeugt den Return-Druck.');
     }
     if(p.kind==='unknown')ok(p.actor==null&&p.flaw!=='Kein Befund','Bei ungeklärter Ursache keinen Spieler belasten.');
@@ -166,6 +212,7 @@ function validate(log,duration){
       ok(Array.isArray(p.shots)&&p.shots.length>0&&p.shots.length<=500,'Schlagfolge fehlt.');
       ok(p.shots[0].t===p.start&&p.shots[0].stroke==='Aufschlag'&&p.shots.slice(1).every(s=>s.stroke!=='Aufschlag'),'Nur einen gültigen Aufschlag am Beginn erfassen.');
       ok(p.shots.length>1||['winner','unknown'].includes(p.kind),'Ein Fehlaufschlag ist kein Rallyfehler.');
+      ok(p.shots.every((s,i)=>s.stroke!=='Return'||i===1),'Nur der zweite Kontakt kann ein Return sein.');
       let last=previous,team=null;
       for(const s of p.shots){
         ok(player(s.i)&&teams[s.i]!==team&&Number.isFinite(s.t)&&s.t>last&&s.t<=p.t&&strokes.includes(s.stroke),'Schlagfolge, Zeiten und Teams prüfen.');
@@ -178,5 +225,6 @@ function validate(log,duration){
     }
     previous=p.t;
   }
+  if(log.final===true&&log.audit!=null)checkFinal(log);
   return log;
 }

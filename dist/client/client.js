@@ -46,9 +46,9 @@ function clearVideoSetup(){
   videoSetup?.dispose();
   videoSetup=null;
 }
-async function siteApi(path='',method='GET',body,signal){
+async function siteApi(path='',method='GET',body,signal,headers){
   let res;
-  try { res=await fetch('/api/videos'+path,{method,body,signal,cache:'no-store'}); }
+  try { res=await fetch('/api/videos'+path,{method,body,signal,headers,cache:'no-store'}); }
   catch(e){
     if(signal?.aborted)throw e;
     throw Error('Keine Verbindung zum Videospeicher. Prüfe deine Internetverbindung.');
@@ -110,7 +110,7 @@ async function runSiteJob(file,entry,count,points=null){
     await siteApi(base+'/reference.jpg','PUT',data.still,signal);
     await siteApi(base+'/poses.json','PUT',new Blob([JSON.stringify(data.poses)],{type:'application/json'}),signal);
     progress('Analyse speichern',99);
-    await siteApi(base+'/result.json','PUT',new Blob([JSON.stringify(data.result)],{type:'application/json'}));
+    await siteApi(base+'/result.json','PUT',new Blob([JSON.stringify(data.result)],{type:'application/json'}),undefined,{'X-Video-Duration':String(data.result.duration_s)});
     done=true;
   }catch(e){
     jobError=signal.aborted?'Vorgang angehalten. Vollständig hochgeladene Videos kannst du erneut analysieren.':e.message;
@@ -244,16 +244,34 @@ function mountSite(){
   if(jobInProgress)return mountProgress(jobInProgress);
   main.innerHTML=`<form id="send-video">
       <section id="choose-screen">
-        <div class="new-game inset">
-          <img class="court-art" src="assets/court-glass.svg" alt="" width="600" height="354">
-          <div class="pick-content">
-            <h1>Neues Spiel analysieren</h1>
-            <p>Filme alle vier Spieler und beide Aufschlaglinien. Prüfe danach die Punkte im Video.</p>
-            <label class="choose-button primary" for="upload-video">
-              ${icon('file')} Video auswählen
-              <input type="file" id="upload-video" accept="video/mp4,video/quicktime,.mov,.mp4" aria-describedby="pick-info">
-            </label>
-            <small id="pick-info">MOV oder MP4 bis 12 GB</small>
+        <div class="studio">
+          <div class="studio-view">
+            <div class="studio-copy">
+              <h1>Dein Match<br><span>im Detail.</span></h1>
+              <p>Sieh, wer die Punkte macht, wo Fehler entstehen und wie sich dein Spiel entwickelt.</p>
+              <div class="studio-actions">
+                <label class="choose-button primary" for="upload-video">
+                  ${icon('file')} Video auswählen
+                  <input type="file" id="upload-video" accept="video/mp4,video/quicktime,.mov,.mp4" aria-describedby="pick-info">
+                </label>
+                <a class="studio-demo" href="konzept.html">${icon('info')} Messmethoden</a>
+              </div>
+              <small id="pick-info">MOV oder MP4 bis 12 GB</small>
+              <p id="file-warning" role="alert"></p>
+            </div>
+            <div class="scene">
+              <img src="assets/court-glass.svg" alt="" width="600" height="354">
+              <canvas aria-label="Drehbares 3D-Modell eines Padel-Courts mit vier Spielerpositionen" role="img"></canvas>
+              <button type="button" class="spin" aria-label="Court um 30 Grad drehen" title="Court drehen">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10c-5 3-3 8 7 8s12-5 7-8m-3 6-3 2 3 2M8 5h8l2 8H6zM7 9h10"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="studio-bar">
+            <div class="scene-tabs" role="group" aria-label="Court-Ansicht">
+              <button type="button" aria-pressed="true">Court</button><button type="button" aria-pressed="false">Spieler</button><button type="button" aria-pressed="false">Laufwege</button>
+            </div>
+            <span class="scene-caption">Zum Drehen scrollen</span>
           </div>
         </div>
       </section>
@@ -277,9 +295,8 @@ function mountSite(){
     <div id="start-links">
       <section class="video-library" aria-label="Letztes Video"></section>
       <section class="open-section">
-        <h2>Erste Schritte</h2>
+        <h2>Vor der Aufnahme</h2>
         <div class="inset">
-          
           <button type="button" id="camera-guide" class="menu-row">
             <span class="menu-symbol">${icon('camera')}</span>
             <span><strong>Aufnahmetipps</strong><small>Ein Handy an der Rückwand</small></span>
@@ -291,14 +308,16 @@ function mountSite(){
   const error=form.querySelector('#upload-error'),links=main.querySelector('#start-links');
   const choose=form.querySelector('#choose-screen'),check=form.querySelector('#check-screen');
   const mode=form.querySelector('#player-count');
-  error.textContent=jobError;jobError='';
+  const warningBox=choose.querySelector('#file-warning');
+  warningBox.textContent=jobError;jobError='';
+  import('./stadium.mjs').then(({mount})=>{if(choose.isConnected)mount(choose)}).catch(()=>choose.classList.add('still'));
   main.querySelector('#camera-guide').onclick=cameraHelp;
   const reset=()=>{
     pendingSelection=null;
     clearVideoSetup();
     input.value='';mode.value='4';
     check.hidden=true;choose.hidden=links.hidden=false;
-    start.disabled=true;error.textContent='';
+    start.disabled=true;error.textContent=warningBox.textContent='';
     input.focus({preventScroll:true});
     window.scrollTo(0,0);
   };
@@ -306,7 +325,7 @@ function mountSite(){
   const prepare=async(file,view)=>{
     if(!file)return reset();
     const warning=invalidFile(file);
-    if(warning){reset();error.textContent=warning;return}
+    if(warning){reset();warningBox.textContent=warning;return}
     error.textContent='';
     start.disabled=true;
     clearVideoSetup();
@@ -318,7 +337,7 @@ function mountSite(){
     try{
       const {setup}=await import('./setup.mjs');
       if(form.isConnected && file===pendingSelection?.file)videoSetup=setup(form,file,view);
-    }catch{if(form.isConnected&&file===pendingSelection?.file){reset();error.textContent='Vorschau konnte nicht geladen werden. Wähle das Video erneut.'}}
+    }catch{if(form.isConnected&&file===pendingSelection?.file){reset();warningBox.textContent='Vorschau konnte nicht geladen werden. Wähle das Video erneut.'}}
   };
   input.onchange=()=>prepare(input.files[0]);
   if(pendingSelection)prepare(pendingSelection.file,pendingSelection.view);

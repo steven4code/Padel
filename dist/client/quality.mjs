@@ -1,3 +1,4 @@
+import {reviewGaps,auditPanel,attachAudit} from './audit.mjs';
 import {importReview} from './protocol.mjs';
 import {score,profiles,kinds,strokes,flaws,validate,opposite} from './match.mjs';
 import {liveView} from './live.mjs';
@@ -160,21 +161,23 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
   const sparse=coverage.some(v=>v<.8)||data.image_size_px?.[1]<480;
   let rev=saved.rev,log=saved.log?validate(saved.log,duration):{version:1,duration,points:[],teams:entry.teams??signals?.teams??['A','A','B','B'],final:false};
   if(!log.points.length&&entry.teams)log.teams=entry.teams;
+  const auditState={};
   let index=0,edit=null,busy=false;
   root.addEventListener('selectplayer',event=>{if(ready&&!busy){index=event.detail;render()}});
   if(ready)select(index);
-  const at=()=>Math.min(duration,+video.currentTime.toFixed(3));
+  const at=()=>Math.min(Math.floor(duration*1000)/1000,+video.currentTime.toFixed(3));
   const controls=document.createElement('div');
   controls.className='qactions qcapture';
   if(ready)video.closest('.real-video-panel').append(controls);
-  const message=e=>{const el=root.querySelector('#qedit [role=alert]')||root.querySelector('[role=alert]');if(el)el.textContent=e.message};
+  const message=e=>{const el=root.querySelector('#qedit [role=alert]')||root.querySelector('[role=alert]');if(el){el.textContent=e.message;el.scrollIntoView({block:'nearest'})}};
   async function save(next){
     if(busy)return;
     try{
       validate(next,duration);
       busy=true;
       root.querySelectorAll('button').forEach(b=>b.disabled=true);
-      const response=await api(path,'PUT',JSON.stringify({log:next,rev}));
+      const response=await api(path,'PUT',JSON.stringify({log:next,rev,roster:entry.roster}));
+      if(next.points!==log.points||!next.final&&log.final)auditState.checked=false;
       rev=response.rev;log=next;edit=null;
       render();
     }catch(e){message(e);root.querySelectorAll('button').forEach(b=>b.disabled=false)}
@@ -200,7 +203,7 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
     const r=score(full,duration,past),n=log.points.length;
     const named=full.roster.length===4&&full.roster.every(Boolean)&&new Set(full.roster).size===4;
     const slots=log.teams.map((team,i)=>[i,team]).filter(([i,t])=>t===log.teams[0]&&i!==0);
-    const available=hints.filter(h=>!log.points.some(p=>p.start!=null&&h.t>=p.start&&h.t<=p.t));
+    const gaps=reviewGaps(log,hints),available=gaps.flatMap(g=>g.cues);
     controls.innerHTML=log.final?'':`<button class="button button-light" data-mark="start">${edit?.start!=null?'Start '+time(edit.start):'Gültiger Aufschlag'}</button>
       <button class="button button-dark" data-mark="t">Punktende</button>`;
     controls.onclick=e=>{const k=e.target.closest('button')?.dataset.mark;if(k)capture(k)};
@@ -211,6 +214,7 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
       <div class="qactions">${!log.final?`<button class="button button-dark" data-begin>Zum Video</button>
       <button class="button button-light" data-names>Namen zuordnen</button>`:''}
       ${n?`<button class="button button-light" data-final>${log.final?'Wertung wieder öffnen':'Spiel abschließen'}</button>`:''}</div>
+      ${n?auditPanel(log,gaps):''}
       ${edit?editor(full,edit):''}
       <div role="alert"></div>
       <details ${n?'':'open'}><summary>Teams, Szenen und Protokoll</summary>
@@ -224,6 +228,7 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
       ${log.final?'':'<label class="button button-light">Protokoll einlesen<input type="file" id="qimport" class="visually-hidden" accept=".json"></label>'}</div>
       </details>${method}`;
     if(edit)root.querySelector('#qedit').querySelectorAll('details').forEach((el,k)=>el.open=k?!!edit.sequence:!!edit.note);
+    const checkAudit=attachAudit(root,log,auditState);
     const day=root.querySelector('#qdate'),d=new Date(log.played??entry.created);
     day.value=new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
     day.onchange=()=>{const played=new Date(day.value).getTime();if(Number.isFinite(played))save({...log,played})};
@@ -242,7 +247,10 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
         const incoming=importReview(JSON.parse(await file.text()),{id,duration,roster:entry.roster,videoKey:data.videoKey});
         if(entry.teams&&incoming.teams.some((t,k)=>(t===incoming.teams[0])!==(entry.teams[k]===entry.teams[0])))throw Error('Die Paarungen stimmen nicht überein.');
         if(n&&!confirm('Vorhandene Punktliste durch das geprüfte Protokoll ersetzen?'))return;
-        await save({...log,teams:incoming.teams,points:incoming.points,final:false});
+        const teams=incoming.teams[0]===log.teams[0]?incoming.teams:incoming.teams.map(opposite);
+        const points=teams===incoming.teams?incoming.points:incoming.points.map(p=>({...p,win:opposite(p.win)}));
+        if(entry.teams&&teams.some((t,k)=>t!==entry.teams[k]))throw Error('Paarung vor dem Import prüfen.');
+        await save({...log,teams,points,played:incoming.played??log.played,final:false});
       }catch(e){message(e)}
     };
     root.onclick=e=>{
@@ -258,7 +266,10 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
       if('final'in a){
         if(!log.final&&!named)return message(Error('Ordne zuerst alle vier Spielernamen zu.'));
         if(!log.final&&!r.eligible)return message(Error('Für die Profilwertung fehlen bestätigte Punkte oder Spieleraktionen. Siehe Wertungsregeln.'));
-        if(confirm(log.final?'Spiel bis zum erneuten Abschluss aus den Profilen nehmen?':'Sind alle Punkte inklusive Aufschlagfehlern geprüft und die Spieler richtig zugeordnet?'))save({...log,final:!log.final});
+        if(edit)return message(Error('Bitte zuerst die aktuelle Punktbearbeitung abschließen.'));
+        const check=log.final?null:checkAudit();
+        if(check&&!check.ok)return;
+        if(confirm(log.final?'Spiel bis zum erneuten Abschluss aus den Profilen nehmen?':'Sind alle Punkte inklusive Aufschlagfehlern geprüft und die Spieler richtig zugeordnet?'))save({...log,final:!log.final,audit:check?.audit});
       }
       if('download'in a){
         const link=document.createElement('a');
@@ -289,10 +300,11 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
           });
         }else delete p.shots;
         p.confirmed=true;
-        if(p.kind==='double'){delete p.phase;p.serve=2;p.start=null;p.actor=p.server;p.stroke='Aufschlag';p.shots=null;p.speed=null}
+        if(p.kind==='double'){delete p.fault;delete p.phase;p.serve=2;p.start=null;p.actor=p.server;p.stroke='Aufschlag';p.shots=null;p.speed=null}
+        if(p.kind!=='double')delete p.phase;
         if(p.kind!=='forced')p.by=null;
         if(p.serve===1)delete p.fault;
-        if(p.kind==='unknown')p.actor=null;
+        if(p.kind==='unknown'){p.actor=null;p.speed=null;p.flaw='Offen'}
         else p.win=p.kind==='winner'?log.teams[p.actor]:opposite(log.teams[p.actor]);
         const points=[...log.points];points[j??points.length]=p;
         points.sort((a,b)=>a.t-b.t);

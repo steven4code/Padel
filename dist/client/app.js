@@ -41,6 +41,7 @@ function playersPage() {
 }
 
 function render(focusId) {
+  main.querySelector('#choose-screen')?.dispose?.();
   if (typeof clearVideoSetup === 'function') clearVideoSetup();
   clearTimeout(uploadTimer);
   uploadView++;

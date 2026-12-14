@@ -7,6 +7,40 @@ const ratio=(a,b)=>b?a/b:null;
 export const delta=p=>p.winner+p.created-p.unforced-p.double;
 export const opposite=t=>t==='A'?'B':'A';
 
+// A matching score is a consistency check. It cannot prove that the recording is complete.
+export function reconcile(points,ref){
+  const A=points.filter(p=>p.win==='A').length,B=points.length-A;
+  if(!ref)return {A,B,ok:false,reason:'Bitte die Vollständigkeit prüfen.'};
+  if(ref.mode==='review')return {A,B,ok:ref.checked===true,reason:'Bitte das gesamte Video prüfen.'};
+  if(ref.mode!=='counts'||![ref.A,ref.B].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=5000))
+    return {A,B,ok:false,reason:'Gib für beide Teams die Zahl gewonnener Punkte ein.'};
+  const discrepancies=[];
+  for(const [team,n] of Object.entries({A,B})){
+    const diff=ref[team]-n;
+    if(diff)discrepancies.push('Team '+team+' hat '+Math.abs(diff)+' '+(Math.abs(diff)===1?'Punkt':'Punkte')+(diff>0?' zu wenig':' zu viel'));
+  }
+  if(ref.order!=null&&(!/^[AB]+$/.test(ref.order)||typeof ref.order!=='string'||ref.order.length!==ref.A+ref.B||ref.order.split('A').length-1!==ref.A))
+    return {A,B,ok:false,reason:'Punktfolge und Kontrollstand widersprechen sich.'};
+  if(ref.order){
+    const j=points.findIndex((p,i)=>p.win!==ref.order[i]);
+    if(j>=0)discrepancies.push('Abweichung bei Punkt '+(j+1));
+  }
+  return {A,B,ok:!discrepancies.length,reason:discrepancies.join('. ')};
+}
+export function rankReady(points){
+  const n=[0,0,0,0];let known=0;
+  for(const p of points)if(p.kind!=='unknown'){
+    known++;n[p.kind==='forced'?p.by:p.actor]++;
+  }
+  return known>=20&&known>=points.length*.8&&n.every(v=>v>=3);
+}
+export function checkFinal(log){
+  const audit=reconcile(log.points,log.audit);
+  ok(audit.ok,audit.reason);
+  ok(rankReady(log.points),'Für die Profilwertung fehlen bestätigte Aktionen.');
+}
+
+
 export function validate(log,duration){
   const {teams,points}=log;
   ok(Number.isFinite(log.duration)&&log.duration>0&&log.duration===duration,'Videodauer prüfen.');
@@ -28,6 +62,7 @@ export function validate(log,duration){
       ok([1,2].includes(p.serve)&&Number.isFinite(p.start)&&p.start>=0&&p.start>previous&&p.start<p.t,'Start beim gültigen Aufschlag setzen. Ballwechsel dürfen sich nicht überschneiden.');
       if(p.fault!=null)ok(p.serve===2&&Number.isFinite(p.fault)&&p.fault>=0&&p.fault>previous&&p.fault<p.start,'Der erste Fehlversuch liegt vor dem zweiten Aufschlag.');
       if(p.stroke==='Aufschlag')ok(p.kind==='winner'&&(p.server==null||p.actor===p.server),'Fehlaufschläge separat behandeln.');
+      if(p.stroke==='Return'&&p.server!=null&&p.actor!=null)ok(teams[p.actor]!==teams[p.server],'Der Rückschlag gehört zum anderen Team.');
       if(p.kind==='forced'&&p.stroke==='Return'&&p.server!=null)ok(p.by===p.server,'Der Aufschläger erzeugt den Return-Druck.');
     }
     if(p.kind==='unknown')ok(p.actor==null&&p.flaw!=='Kein Befund','Bei ungeklärter Ursache keinen Spieler belasten.');
@@ -41,6 +76,7 @@ export function validate(log,duration){
       ok(Array.isArray(p.shots)&&p.shots.length>0&&p.shots.length<=500,'Schlagfolge fehlt.');
       ok(p.shots[0].t===p.start&&p.shots[0].stroke==='Aufschlag'&&p.shots.slice(1).every(s=>s.stroke!=='Aufschlag'),'Nur einen gültigen Aufschlag am Beginn erfassen.');
       ok(p.shots.length>1||['winner','unknown'].includes(p.kind),'Ein Fehlaufschlag ist kein Rallyfehler.');
+      ok(p.shots.every((s,i)=>s.stroke!=='Return'||i===1),'Nur der zweite Kontakt kann ein Return sein.');
       let last=previous,team=null;
       for(const s of p.shots){
         ok(player(s.i)&&teams[s.i]!==team&&Number.isFinite(s.t)&&s.t>last&&s.t<=p.t&&strokes.includes(s.stroke),'Schlagfolge, Zeiten und Teams prüfen.');
@@ -53,6 +89,7 @@ export function validate(log,duration){
     }
     previous=p.t;
   }
+  if(log.final===true&&log.audit!=null)checkFinal(log);
   return log;
 }
 
@@ -63,7 +100,7 @@ export function expected(log,history=[]){
   const counts=ids.map(()=>[0,0]),seen=new Set([log.id]);
   let matches=0;
   for(const past of history){
-    if(past.final!==true||!past.id||seen.has(past.id)||!((past.played??past.created)<(log.played??log.created))||!Array.isArray(past.roster)||past.roster.length!==4||!ids.every(id=>past.roster.includes(id)))continue;
+    if(past.final!==true||!past.id||seen.has(past.id)||!((past.played??past.created)<(log.played??log.created))||!Array.isArray(past.roster)||past.roster.length!==4||new Set(past.roster).size!==4||!ids.every(id=>past.roster.includes(id)))continue;
     try{validate(past,past.duration)}catch{continue}
     const map=past.roster.map(id=>ids.indexOf(id));
     if(map.some((i,a)=>map.some((j,b)=>(past.teams[a]===past.teams[b])!==(log.teams[i]===log.teams[j]))))continue;
@@ -144,7 +181,7 @@ export function score(input,duration,history=[]){
   }
   const known=log.points.length-teams.A.unknown-teams.B.unknown;
   const ranking=players.slice().sort((a,b)=>(b.rating??-1)-(a.rating??-1)||a.i-b.i);
-  const eligible=known>=20&&known>=.8*log.points.length&&players.every(p=>p.decisions>=3);
+  const eligible=rankReady(log.points);
   for(const p of players)p.rank=eligible?1+players.filter(q=>q.rating>p.rating).length:null;
   const best=eligible&&ranking[0].rating>ranking[1].rating?ranking[0].i:null;
   // Only actual receiver contacts count toward involvement, never serves or point endings as proxies.

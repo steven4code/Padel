@@ -23,6 +23,12 @@ npm run dev
 
 [Arbeitsanleitung für die KI](docs/AI.md) | [Testprotokoll](docs/TESTS.md) | [Methoden, Fachquellen und Videovergleich](dist/client/konzept.html)
 
+## Court und Schlusskontrolle
+
+Der Startbildschirm zeigt ein interaktives 3D-Modell, das sich durch Scrollen, horizontales Ziehen oder über die Ansichtsbuttons steuern lässt. Die Beispielspuren stammen aus sechs Sekunden einer [öffentlichen Vereinsaufnahme](https://github.com/sabin74/Padel-Game-Analytics/blob/main/input_sample_video.mp4). Die gestrichelte Ballbahn ist illustrativ. Bei reduzierter Bewegung erfolgt der Wechsel manuell.
+
+Vor dem Abschluss prüft Jarvis den Kontrollstand oder verlangt eine vollständige Sichtprüfung. Die optional eingegebene Punktfolge A/B erkennt auch gleich viele falsch zugeteilte Punkte auf beiden Seiten. Die Oberfläche hebt Lücken im Zeitverlauf hervor. Weitere Informationen in [docs/AI.md](docs/AI.md).
+
 ## Code
 
 | Modul | Aufgabe |

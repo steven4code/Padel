@@ -35,3 +35,11 @@ tests/youtube.json enthält IDs, Startzeiten und Referenzen. Je Quelle 27 RGBA-R
 ## Nächste Validierung
 
 Ein längeres Doppel mit fester Kamera, mehreren Seitenwechseln, Pausen und zweiten Aufschlägen unabhängig annotieren. Punktgrenzen, Identitätswechsel und Verwechslungen zwischen Winner, UE und erzwungenem Fehler getrennt auswerten. Vor einer Aussage zur Güte der xP-Prognose spätere Spiele strikt als Testdaten zurückhalten. Die Softwaretests mit `npm test` prüfen Rechenregeln und Speicherverhalten unabhängig von der Bilderkennung.
+
+## Nachprüfung von Punktbilanz und Vollständigkeit
+
+- 100 deterministische Testspiele mit jeweils 100 synthetischen Punkten aus allen fünf Ursachen. Eine unabhängige Zählung überprüft Teamgewinne, individuelle Nettobilanz und aktive Sekunden. Die Tests simulieren Protokolle und erlauben keine Aussage zur Trefferquote der Videoerkennung.
+- Im Browser wurde ein Testspiel mit 12 zu 12 Punkten bei eingegebenen 13 zu 11 blockiert und nach korrekter Kontrolle freigegeben. Bei zwei gegenläufigen Fehlzuordnungen kann der Endstand gleich bleiben. Eine separate A/B-Folge prüft auch die Reihenfolge.
+- Die archivierten Ausgaben der drei kurzen Testclips wurden erneut geprüft. Aus 13, 18 und 1 Vorschlägen wurden 12, 14 und 1 Prüfstellen. Dazu gehören die beiden Hinweise in Mailand bei 2,42 und 2,73 s, die jetzt zusammen angezeigt werden. Das betrifft nur benachbarte Hinweise desselben Spielers innerhalb von 400 ms in einer Lücke. Bestätigte Punkte werden nie zusammengefasst. Auch Abschnitte ohne Vorschlag bleiben anwählbar.
+- Serverseitige Tests prüfen abweichende Videolänge beim Speichern, zwischenzeitlich geänderte Aufstellungen und falsche Kontrollstände. Die Längenangabe stammt vom Analysegerät und wird für neue Aufnahmen gespeichert. Älteren Aufnahmen kann diese Angabe fehlen.
+- 3D-Kamera auf vier Fensterformaten mit 101 Scrollpositionen und zwölf Drehwinkeln auf sichtbare Spielfeldecken getestet. Browserprüfung auf Desktop und bei 375, 390 und 520 px Breite.

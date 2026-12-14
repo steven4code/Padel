@@ -31,3 +31,34 @@ test('Private roster, invalid assignments, review validation, stale saves and re
  assert.equal((await call('')).status,200);
  assert.equal(files.size,0);
 });
+
+test('The Worker validates recording duration, teams, roster, audit, counts and completion independently',async()=>{
+ const files=new Map(),id='2'.repeat(48),key='video/two/index/'+id;
+ const teams=['A','A','B','B'],roster=['p','q','r','s'];
+ const BUCKET={get:k=>files.get(k),put:(k,value)=>{
+   const v={etag:crypto.randomUUID(),json:async()=>JSON.parse(value)};files.set(k,v);return v;
+ }};
+ BUCKET.put(key,JSON.stringify({id,count:4,status:'ready',teams,roster}));
+ const origin='https://example.test';
+ const call=async (path,body,headers={})=>{
+   const text=JSON.stringify(body);
+   const response=await worker.fetch(new Request(origin+'/api/videos/'+id+'/'+path,{method:'PUT',body:text,
+    headers:{origin,'oai-authenticated-user-id':'two','content-length':String(text.length),...headers}}),{BUCKET});
+   return response.status;
+ };
+ assert.equal(await call('result.json',{}),400);
+ assert.equal(await call('result.json',{duration_s:150},{'X-Video-Duration':'150'}),200);
+ assert.equal(await call('result.json',{duration_s:15},{'X-Video-Duration':'15'}),409);
+ const log={duration:150,version:1,final:true,teams,points:Array.from({length:24},(_,j)=>({
+  start:6*j+1,t:6*j+4,actor:j%4,kind:'winner',serve:1,win:teams[j%4],confirmed:true
+ }))};
+ const save=(entry,ids=roster)=>call('review',{log:entry,roster:ids,rev:null});
+ assert.equal(await save(log),400);
+ log.audit={mode:'counts',A:12,B:12};
+ assert.equal(await save({...log,duration:151}),400);
+ assert.equal(await save({...log,teams:['A','B','A','B']}),409);
+ assert.equal(await save(log,roster.toReversed()),409);
+ assert.equal(await save({...log,audit:{mode:'counts',A:11,B:13}}),400);
+ assert.equal(await save(log),200);
+ assert.equal(await save(log),409);
+});
