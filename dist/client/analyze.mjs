@@ -1,8 +1,9 @@
+import {contactCues} from './cues.mjs';
 import {observations} from './live.mjs';
 import {geometry,projected,zoomArea,zoomNeeded} from './court.mjs';
 import {combine,foreground,median,restoreFar} from './motion.mjs';
 import {locate,contacts} from './ball.mjs';
-import {activity,suggestions,combineHints,audioTrack} from './signals.mjs';
+import {activity,audioTrack} from './signals.mjs';
 import {HZ,identify,report} from './tracking.mjs';
 
 function wait(video,event,action,signal){
@@ -77,11 +78,9 @@ export async function analyze(source,count,progress,signal,points=null){
       ctx.fillStyle='#727272';ctx.fillRect(0,0,416,416);
       ctx.drawImage(video,0,0,w,h);
       const pixels=ctx.getImageData(0,0,416,416).data;
-      if(duration<=480){
-        ballCtx.drawImage(video,0,0,pitch.width,pitch.height);
-        const rgb=ballCtx.getImageData(0,0,pitch.width,pitch.height).data;
-        balls.push(locate(rgb,pitch.width,pitch.height,pitch.width,previous));previous=rgb;
-      }
+      ballCtx.drawImage(video,0,0,pitch.width,pitch.height);
+      const rgb=ballCtx.getImageData(0,0,pitch.width,pitch.height).data;
+      balls.push(locate(rgb,pitch.width,pitch.height,pitch.width,previous));previous=rgb;
       const motion=bg?foreground(pixels,bg,w,h):[];
       const people=await call({op:'detect',pixels,w,h});
       let far=[];
@@ -108,8 +107,8 @@ export async function analyze(source,count,progress,signal,points=null){
     still=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.91));
     if(!still)throw Error('Das Standbild konnte nicht erstellt werden.');
     canvas.width=canvas.height=256;
-    const stride=duration<=480?1:2;
-    for(let k=0;k<identity.rows.length;k+=stride){
+    // Joints, feet and ball share the same clock even in long matches.
+    for(let k=0;k<identity.rows.length;k++){
       await seek(k/HZ);
       const row=[];
       for(const p of identity.rows[k]){
@@ -124,12 +123,12 @@ export async function analyze(source,count,progress,signal,points=null){
       poses.push(row);
       progress('Körperpunkte messen',67+32*(k+1)/steps);
     }
-    const body={hz:HZ/stride,dimensions:[width,height],frames:poses};
+    const body={hz:HZ,dimensions:[width,height],frames:poses};
     const a=activity(result,body);
     const audio=await audioTrack(source,duration);
     signal.throwIfAborted();
     observations(result);
-  result.signals={teams:a.teams,hints:combineHints(suggestions(a,audio),contacts(balls,body),a.candidates),hz:body.hz};
+    result.signals={teams:a.teams,detector:'pt100-v1',hints:contactCues(a,contacts(balls,body),audio),hz:body.hz};
     return {result,still,poses:body};
   }finally{
     video.removeAttribute('src');video.load();

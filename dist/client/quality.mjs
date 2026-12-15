@@ -259,6 +259,7 @@ export async function matchView(root,{data,entry,video,names,api,jump,assign,sel
       <details ${n?'':'open'}><summary>Teams, Szenen und Protokoll</summary>
       <div class="qfields"><label>Partner von ${names[0]}<select id="qpartner" ${n?'disabled':''}>${opts(names.map((s,i)=>[i,s]).slice(1),slots[0][0])}</select></label>
       <label>Spielzeit<input id="qdate" type="datetime-local" ${log.final?'disabled':''}></label></div>
+      ${signals?.detector==='pt100-v1'?`<p>Fußpositionen im Video je Spieler<br>${names.map((name,i)=>name+' '+pct(coverage[i])).join(' / ')}. Nur bestätigte Spielzeit zählt für Laufwege.</p>`:''}
       <p>Prüfe die Paarung vor dem ersten Punkt. Markiere am Video den gültigen Aufschlag und das Punktende.</p>
       ${available.length?`<p>${available.length} Szenen zur Prüfung. Es können mehrere Hinweise zum selben Schlag gehören.</p>
       <div class="qclips">${available.map(h=>`<button data-qjump="${h.t}">${time(h.t)} &nbsp; ${names[h.i]} / ${h.high?'Arm oben':h.ball?'Ballnähe':'Impuls'}</button>`).join('')}</div>`:''}

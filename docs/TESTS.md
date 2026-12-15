@@ -47,3 +47,33 @@ Ein längeres Doppel mit fester Kamera, mehreren Seitenwechseln, Pausen und zwei
 ## Spielervergleich
 
 Die Tests in `tests/comparison.test.mjs` prüfen unter anderem die Trennung von Winner und Druckpunkt, Doppelfehler, fehlende Kontakte, fehlende Aufschläger, Schwellenwerte, Gleichstände und die Gewichtung von Matches unterschiedlicher Länge. Visuell wurden Desktop und mobile Fenster mit 320, 375 und 390 Pixeln Breite geprüft. Die isolierten Browser-Testansichten verwendeten synthetische Spiele und sind kein Bestandteil der Website oder der Spielerhistorie.
+
+## PadelTracker100
+
+Quelle für die abgeleiteten Messwerte und die Parameterauswahl ist [Bada-Nerín et al., PadelTracker100 v2](https://doi.org/10.5281/zenodo.17020011), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Methodik der Autoren](https://doi.org/10.1016/j.dib.2026.112546). Die Originaldateien bleiben außerhalb des Projekts.
+
+```sh
+mkdir -p private/pt100
+curl -fL 'https://zenodo.org/records/17020011/files/labels.zip?download=1' -o private/pt100/labels.zip
+echo '8f8e6ab3fd520c7bbeae9eff9b396265  private/pt100/labels.zip' | md5sum -c -
+unzip -o private/pt100/labels.zip -d private/pt100
+node tools/tracker100.mjs private/pt100 M
+node tools/tracker100.mjs private/pt100 F
+```
+
+Der Test nutzt die mit Schlagklassen versehenen 40.135 Bilder. Zuordnung über Dateinamen, einschließlich der 65 fehlenden Bildnummern in FinalM. Als Ereignis gilt ein zusammenhängender Bereich identischer positiver Schlagklasse. Fehlende Zeilen unterbrechen den Bereich. Jede Phase erhält höchstens einen Treffer. Weitere Hinweise innerhalb derselben Phase zählen als Fehlvorschläge. Außerhalb beschrifteter Bilder findet keine Wertung statt.
+
+Wir verwenden die annotierten Ballzentren und sichtbaren Gelenke mit vier Stichproben pro Sekunde aus 30 Bildern pro Sekunde. Eine einfache Zuordnung verbindet benachbarte Hüftpositionen. Die Klasse geht ausschließlich in die Referenz ein. Verglichen wird die bisherige Logik mit der neuen, jeweils ohne Ton. Für die Parameterauswahl in FinalM wurden die Schwellen für Handbewegung und Überkopfbewegung variiert. FinalF blieb bis nach der Auswahl separat.
+
+| Ausschnitt | Methode | Treffer | Fehlvorschläge | Übersehen | Präzision | Erkennungsrate | F1 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Herren, Abstimmung | Bisher | 226 | 151 | 249 | 59,95 % | 47,58 % | 53,05 % |
+| Herren, Abstimmung | pt100-v1 | 261 | 100 | 214 | 72,30 % | 54,95 % | 62,44 % |
+| Damen, Test | Bisher | 213 | 83 | 249 | 71,96 % | 46,10 % | 56,20 % |
+| Damen, Test | pt100-v1 | 222 | 69 | 240 | 76,29 % | 48,05 % | 58,96 % |
+
+Gemessen wird die zeitliche Übereinstimmung mit markierten Schlagphasen aus zwei Profifinals bei vorgegebenen Eingabepositionen. Die Ergebnisse belegen keine Genauigkeit der Bilderkennung, Identität, Schlagklasse, des Kontaktframes, der Fehlerursache oder des MVP. Fehlende Kontakte bleiben ein wesentlicher Unsicherheitsfaktor. Das Programm verwendet eine abgeleitete Regel, keine neu trainierten Modellgewichte.
+
+## Kurzer Test mit Bilddaten
+
+Die ersten 14 Sekunden der [PadelVic-Hauptkamera](https://github.com/UPC-ViRVIG/PadelVic) wurden für einen separaten Forschungstest auf 1280 × 692 und 25 Bilder pro Sekunde verkleinert. Bei manueller Kalibrierung mit den normierten Linienenden [[0.333,0.389],[0.669,0.387],[0.171,0.755],[0.832,0.759]] lieferten zwei Durchgänge identische JSON-Dateien. Die vier Spuren lieferten in 40, 31, 54 und 49 von 56 Messbildern verwertbare Fußpositionen. In 13 Messbildern lagen alle vier gleichzeitig vor. Der Algorithmus markierte eine Prüfstelle bei 5 s. Das ist eine Kontrolle der Wiederholbarkeit und Abdeckung. Fehlerklassen und richtige Identität über das ganze Spiel wurden damit nicht geprüft.

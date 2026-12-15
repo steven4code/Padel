@@ -98,3 +98,30 @@ body:has(#choose-screen:not([hidden])) .site-header{position:sticky;top:0;backgr
 #qaudit #qresult{font-weight:600;color:#193d36}
 #qaudit .qclips button{min-height:44px}
 @media(min-width:761px){.studio h1{letter-spacing:-.07em}}
+
+#use-youtube{background:transparent;color:var(--ink);border:0;padding:0;cursor:pointer;white-space:nowrap}
+.yt-secondary{text-align:center;margin:14px auto}
+#modal:has(.yt-entry){padding:clamp(16px,3vw,28px);width:min(720px,96vw);max-width:96vw;border-radius:20px}
+.yt-entry,.yt-review{margin-top:18px}
+#modal :is(.yt-entry,.yt-review) [hidden],#modal :is(.yt-entry,.yt-review)[hidden]{display:none}
+.yt-entry>div,.yt-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+.yt-entry input,.yt-review select{border:1px solid #87a29b;min-width:0;padding:10px 12px;border-radius:9px;color:var(--ink);background:#fff;font:inherit;font-size:1rem;min-height:46px}
+.yt-entry input{flex:1 1 200px;width:100%}
+.yt-entry button{flex:auto}
+.yt-review :is(iframe,video){display:block;width:100%;aspect-ratio:16/9;min-height:200px;background:#102e26;border:0;border-radius:10px}
+.yt-review h3{margin:12px 0 6px;font-size:1.16rem}
+.yt-review p,.yt-error{margin:8px 0 12px;line-height:1.45;font-size:1rem}
+.yt-error{color:#8e2719}.yt-error:empty,#yt-status:empty{display:none}
+.yt-review small,.yt-entry small{font-size:.875rem;line-height:1.45;color:#435b56}
+.yt-actions{justify-content:space-between}
+.yt-actions a{font-weight:600;color:#005a46;text-decoration:underline;text-underline-offset:4px}
+.yt-review :is(a,button,summary){min-height:44px;display:inline-flex;align-items:center;cursor:pointer;font-size:1rem}
+.yt-manual{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.yt-manual summary{font-weight:650;display:list-item;padding:12px 0}
+.yt-point{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;align-items:end}
+.yt-point label{display:grid;gap:6px;font-size:.925rem}
+.yt-manual output{display:block;margin:20px 0 4px;font-size:1.1rem}
+.yt-manual table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:10px 0}
+.yt-manual :is(th,td){text-align:right;padding:8px 1px;border-bottom:1px solid var(--line);font-size:clamp(.875rem,2.4vw,1rem)}
+.yt-manual th:first-child{text-align:left}
+@media(max-width:360px){.studio-actions .choose-button{padding:0 9px}.studio-actions{gap:9px}.yt-manual :is(th,td){letter-spacing:-.04em}}

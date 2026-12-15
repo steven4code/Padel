@@ -47,3 +47,11 @@ Vor dem Abschluss prüft Jarvis den Kontrollstand oder verlangt eine vollständi
 | dist/server/index.js | Private Videos und versionierte Punktprotokolle |
 
 Die Dateien in dist sind direkt ausführbarer Quellcode. Bei Änderungen am Validator zuerst `node tools/worker.mjs` und dann `npm test` ausführen. Die Tests prüfen, dass der Server denselben Validator nutzt. Keine Videos, Aufnahmen, Exporte, Namenserweiterungen, Zugangsdaten oder Trainingsdaten committen.
+
+## YouTube und Videoanalyse
+
+Unter **Analyse** zwischen **Video auswählen** und **YouTube-Link** wählen. Das Linkfeld akzeptiert einzelne Videos, Kurzlinks, Shorts und Aufzeichnungen von Livestreams. Beim Öffnen lädt der YouTube-Player. Ohne Zugriff auf Videobilder ist eine manuelle, getrennte Gastwertung samt JSON-Export möglich. Die Gastwertung vor dem Schließen sichern.
+
+Für freigegebene Inhalte am Desktop den Link in einem eigenen Tab öffnen, das Video im Vollbild pausieren und in Jarvis genau diesen Tab freigeben. Die Vorschau prüfen, Aufnahme starten und in Echtzeit abspielen. Die Aufnahme umfasst das gesamte Tab-Bild ohne Ton. Nach dem Stoppen lässt sich die MP4 lokal sichern oder in der regulären Analyse prüfen. Die Aufnahme stoppt bei etwa 1,8 GB oder knapp drei Stunden. Je nach Browser und Gerätespeicher können kürzere Grenzen gelten. Auf dem Handy oder bei blockierter Einbettung die Originaldatei verwenden. Es gibt keinen serverseitigen YouTube-Downloader.
+
+Die Bildmodelle laufen auf dem Gerät mit ONNX Runtime und WebAssembly. Für die Analyse wird kein Sprachmodell aufgerufen. Vor der Verarbeitung speichert die gehostete Version das Video privat. Siehe [Prüfung der zeitlichen Schlagerkennung](docs/TESTS.md#padeltracker100).

@@ -39,9 +39,10 @@ function cameraHelp(){
     </details>`);
 }
 
-let videoSetup,jobInProgress,pendingSelection;
+let videoSetup,jobInProgress,pendingSelection,tabClipURL;
 let jobError='';
 function clearVideoSetup(){
+  if(tabClipURL){URL.revokeObjectURL(tabClipURL);tabClipURL=null}
   if(videoSetup && pendingSelection)pendingSelection.view=videoSetup.snapshot();
   videoSetup?.dispose();
   videoSetup=null;
@@ -254,7 +255,7 @@ function mountSite(){
                   ${icon('file')} Video auswählen
                   <input type="file" id="upload-video" accept="video/mp4,video/quicktime,.mov,.mp4" aria-describedby="pick-info">
                 </label>
-                <a class="studio-demo" href="konzept.html">${icon('info')} Messmethoden</a>
+                <button type="button" class="studio-demo" id="use-youtube">${icon('play')} YouTube-Link</button>
               </div>
               <small id="pick-info">MOV oder MP4 bis 12 GB</small>
               <p id="file-warning" role="alert"></p>
@@ -281,6 +282,7 @@ function mountSite(){
           <button type="button" class="round-control" id="reset-video" aria-label="Videoauswahl aufheben">${icon('close')}</button>
         </div>
         <p id="file-summary" class="file-title-text"></p>
+        <a hidden class="inline-button" id="save-tab-clip">Tab-Aufnahme ohne Ton als MP4 speichern</a>
         <section class="check-panel inset" aria-label="Aufnahme und Perspektive">
           <label class="mode-row" for="player-count">${icon('camera')}
             <select id="player-count" aria-label="Perspektive"><option value="4">Rückwand / 4 Spieler</option><option value="2">Feldhälfte / 2 Spieler</option></select>
@@ -294,6 +296,7 @@ function mountSite(){
     </form>
     <div id="start-links">
       <section class="video-library" aria-label="Letztes Video"></section>
+      <div class="yt-secondary"><a class="studio-demo" href="konzept.html">${icon('info')} Messmethoden</a></div>
       <section class="open-section">
         <h2>Vor der Aufnahme</h2>
         <div class="inset">
@@ -329,7 +332,16 @@ function mountSite(){
     error.textContent='';
     start.disabled=true;
     clearVideoSetup();
-    pendingSelection={file,view};
+    const captured=!!(view?.tabCapture||pendingSelection?.file===file&&pendingSelection?.captured);
+    if(view?.tabCapture)view=undefined;
+    pendingSelection={file,view,captured};
+    const saveTab=form.querySelector('#save-tab-clip');
+    saveTab.hidden=!captured;
+    if(captured){
+      tabClipURL=URL.createObjectURL(file);
+      saveTab.href=tabClipURL;
+      saveTab.download=file.name;
+    }else saveTab.removeAttribute('href');
     choose.hidden=links.hidden=true;check.hidden=false;
     form.querySelector('#file-summary').textContent=file.name+' / '+demoNumber(file.size/1048576,1)+' MB';
     check.querySelector('h1').focus({preventScroll:true});
@@ -340,7 +352,19 @@ function mountSite(){
     }catch{if(form.isConnected&&file===pendingSelection?.file){reset();warningBox.textContent='Vorschau konnte nicht geladen werden. Wähle das Video erneut.'}}
   };
   input.onchange=()=>prepare(input.files[0]);
+  const youtube=choose.querySelector('#use-youtube');
+  const openLink=async initial=>{
+    youtube.disabled=true;
+    try{
+      const {linkReview}=await import('./youtube.mjs');
+      if(form.isConnected)linkReview({modal,showModal,prepare,initial,choose:()=>input.click()});
+    }catch{warningBox.textContent='Der Linkimport konnte nicht geladen werden. Bitte aktualisiere die Seite.'}
+    finally{youtube.disabled=false}
+  };
+  youtube.onclick=()=>openLink();
+  const linked=/^#youtube=([a-zA-Z0-9_-]{11})$/.exec(location.hash);
   if(pendingSelection)prepare(pendingSelection.file,pendingSelection.view);
+  else if(linked)openLink(linked[1]);
   form.onsubmit=e=>{
     e.preventDefault();
     if(!start.disabled&&pendingSelection)runSiteJob(pendingSelection.file,null,Number(mode.value),videoSetup?.points());

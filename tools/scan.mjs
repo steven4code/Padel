@@ -1,3 +1,4 @@
+import {contactCues} from '../dist/client/cues.mjs';
 import {observations} from '../dist/client/live.mjs';
 // Usage: node tools/scan.mjs video.mp4 output-directory [court.json] [seconds]
 import {spawn,execFileSync} from 'node:child_process';
@@ -9,7 +10,7 @@ import {createVision} from '../dist/client/vision.mjs';
 import {geometry,projected,zoomArea,zoomNeeded} from '../dist/client/court.mjs';
 import {restoreFar,combine,median,foreground} from '../dist/client/motion.mjs';
 import {identify,report,HZ} from '../dist/client/tracking.mjs';
-import {activity,suggestions,impulses,combineHints} from '../dist/client/signals.mjs';
+import {activity,impulses} from '../dist/client/signals.mjs';
 import {locate,contacts} from '../dist/client/ball.mjs';
 const [, ,video,dir,config,limit]=process.argv;
 if(!video||!dir)throw Error('node tools/scan.mjs video.mp4 out [court.json|-] [seconds]');
@@ -86,7 +87,7 @@ const a=activity(result,pose);
 result.expected_count=4;
 if(length===Number(meta.format.duration))result.videoKey=await videoKey(await fs.openAsBlob(video));
 observations(result);
-  result.signals={teams:a.teams,hints:combineHints(suggestions(a,audio),contacts(ball,pose),a.candidates)};
+result.signals={teams:a.teams,hz:pose.hz,detector:'pt100-v1',hints:contactCues(a,contacts(ball,pose),audio)};
 fs.mkdirSync(dir,{recursive:true});
 for(const [name,v] of Object.entries({result,poses:pose}))fs.writeFileSync(join(dir,name+'.json'),JSON.stringify(v));
 console.log(JSON.stringify(result.signals).slice(0,1250));

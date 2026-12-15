@@ -19,7 +19,7 @@ Zeige out/seed.jpg privat. Frage bei fehlender Zuordnung in einer Nachricht nach
 
 ## Sichtung
 
-Prüfe out/result.json (Spuren, Vorschläge in signals.hints) und out/poses.json am Original. Kontrolliere gegnerischen Kontakt, Richtung, Wände und Rückschlag bis zum toten Ball. Prüfe jede vorgeschlagene Szene und auch Abschnitte ohne Vorschlag. Bei kurzen Clips helfen Audio und Ballfarbe. Eine Ausholbewegung ist kein Kontaktbeweis. Stelle Anfang, Mitte, Ende, Seitenwechsel, strittige Fehler und Erstaufschlagfehler nochmals in Zeitlupe gegenüber. Prüfe die Reihenfolge gegen das sichtbare Scoreboard. Eine Szene mit ungeklärtem Punktgewinner bleibt separat offen. Nicht abschließen.
+Prüfe out/result.json (Spuren, Vorschläge in signals.hints) und out/poses.json am Original. Kontrolliere gegnerischen Kontakt, Richtung, Wände und Rückschlag bis zum toten Ball. Prüfe jede vorgeschlagene Szene und auch Abschnitte ohne Vorschlag. Ab pt100-v1 werden Ballnähe und Körperpunkte auch bei langen Aufnahmen viermal pro Sekunde geprüft. Bei kurzen Clips kann der Ton zusätzliche Hinweise liefern. Eine Ausholbewegung ist kein Kontaktbeweis. Stelle Anfang, Mitte, Ende, Seitenwechsel, strittige Fehler und Erstaufschlagfehler nochmals in Zeitlupe gegenüber. Prüfe die Reihenfolge gegen das sichtbare Scoreboard. Eine Szene mit ungeklärtem Punktgewinner bleibt separat offen. Nicht abschließen.
 
 - Beginn ist der gültige Aufschlag. Beim zweiten Versuch beginnt die Uhr erst an dessen gültigem Kontakt. Keine Pausen, Lets, Wiederholungen, Erstfehler oder Ballholwege erfassen. Ende exklusiv beim toten Ball.
 - Winner entscheidet sofort. Bei erzwungenem Fehler muss der vorige Schlag sichtbar Zeit oder Raum nehmen. Der Druckspieler bekommt genau einen erspielten Punkt. Die Gegenseite erhält einen Forced Error. UE nur bei kontrollierbarer Alternative mit ausreichender Zeit. Weder Verlierer noch letzter Kontakt allein belegen UE.
@@ -73,3 +73,10 @@ Zeige die vier Spieler als Spalten und die fünf Kategorien als Zeilen. Ordne Sc
 - UE-Quote und gewonnene Punkte bei eigenem Aufschlag sind bereits in Prozent angegeben. Bei `partial` die unvollständige Erfassung kenntlich machen und den Nenner nennen. Bei fehlenden Kontakten keine Quote schätzen.
 - Bei Konstanz bedeutet eine kleinere Streuung in Scorepunkten gleichmäßigere Leistung. Im Match die drei Abschnitte nach geklärten Punkten unterscheiden, im Profil die letzten drei bis fünf Matchscores. Fehlende Werte offenlassen. Null ist ein Messwert.
 - Keinen zusätzlichen Gesamtindex aus den fünf Zeilen bilden. Die Wertung des Matchberichts bleibt maßgeblich.
+
+## Videoquelle und Nachvollziehbarkeit
+
+- Bei YouTube die Verfügbarkeit des Videos prüfen. Der Link öffnet den Player und eine separate manuelle Gastwertung. Diese enthält nur Punktursachen und keine Zeitmarken. Nutze sie weder als vollständiges Matchprotokoll noch zur Berechnung von Laufwegen.
+- Für eine Bildanalyse braucht Jarvis eine zugängliche Videodatei. Bei einer erlaubten Tabaufnahme erst die Bilder, die Wiedergabegeschwindigkeit, eingeblendete Werbung, Schnitte und fehlende Abschnitte prüfen. Tabaufnahmen enthalten keinen Ton. Für eigene Matches die Originaldatei bevorzugen.
+- Bei Gastspielen niemals die vier Stammspieler zuweisen. Nur bestätigte eigene Matches für das Profil abschließen. Für einen Chat-Bericht möglichst das exportierte Punktprotokoll mit dem geteilten Auswertungscode prüfen. Beschreibe ohne Video keine Technikbefunde aus bloßen Punktzählungen.
+- Berichte die Version aus `signals.detector`, falls vorhanden, den untersuchten Zeitraum und den Anteil verwertbarer Messungen. Die Referenzwerte aus `docs/TESTS.md` gelten nur für die dort beschriebenen Annotationen.
