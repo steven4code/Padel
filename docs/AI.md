@@ -76,7 +76,6 @@ Zeige die vier Spieler als Spalten und die fünf Kategorien als Zeilen. Ordne Sc
 
 ## Videoquelle und Nachvollziehbarkeit
 
-- Bei YouTube die Verfügbarkeit des Videos prüfen. Der Link öffnet den Player und eine separate manuelle Gastwertung. Diese enthält nur Punktursachen und keine Zeitmarken. Nutze sie weder als vollständiges Matchprotokoll noch zur Berechnung von Laufwegen.
-- Für eine Bildanalyse braucht Jarvis eine zugängliche Videodatei. Bei einer erlaubten Tabaufnahme erst die Bilder, die Wiedergabegeschwindigkeit, eingeblendete Werbung, Schnitte und fehlende Abschnitte prüfen. Tabaufnahmen enthalten keinen Ton. Für eigene Matches die Originaldatei bevorzugen.
+- Für die Bildanalyse die Originaldatei vom Gerät auswählen. Wiedergabegeschwindigkeit, Bildausschnitt, Schnitte und fehlende Abschnitte prüfen.
 - Bei Gastspielen niemals die vier Stammspieler zuweisen. Nur bestätigte eigene Matches für das Profil abschließen. Für einen Chat-Bericht möglichst das exportierte Punktprotokoll mit dem geteilten Auswertungscode prüfen. Beschreibe ohne Video keine Technikbefunde aus bloßen Punktzählungen.
 - Berichte die Version aus `signals.detector`, falls vorhanden, den untersuchten Zeitraum und den Anteil verwertbarer Messungen. Die Referenzwerte aus `docs/TESTS.md` gelten nur für die dort beschriebenen Annotationen.
